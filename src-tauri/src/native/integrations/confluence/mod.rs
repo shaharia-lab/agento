@@ -295,7 +295,7 @@ pub async fn start_confluence_mcp_server(
 ///   non-starts: userinfo (`user:pw@host` — the row carries the credentials in
 ///   their own fields), an IPv6 literal, a non-ASCII host (which Go's own
 ///   IDNA-blind resolver cannot dial either), and a percent escape.
-/// - **Path encoding.** Go escapes `\ ^ |` in a path and `url` does not, and
+/// - **Path encoding.** Go escapes `\ |` in a path and `url` does not, and
 ///   `url` removes dot segments where `net/url` never does — so `/a\b` leaves
 ///   here as `/a/b` against Go's `/a%5Cb`, and `/a/../b` as `/b`. So `url`'s
 ///   rendering of the base path is compared against **`EscapedPath()`**, not
@@ -577,7 +577,7 @@ mod tests {
 
     /// The path half of the same disagreement, plus what it must still admit.
     ///
-    /// Go escapes `\ ^ | [ ]` in a path and `url` does not; `url` removes dot
+    /// Go escapes `\ | [ ]` in a path and `url` does not; `url` removes dot
     /// segments and `net/url` never does. But an *unencoded* path is fine —
     /// both render `/my atlassian` as `/my%20atlassian` — which is the whole
     /// reason the comparison is against Go's escaped form rather than the raw
@@ -586,7 +586,6 @@ mod tests {
     fn a_base_path_the_two_parsers_encode_differently_is_refused() {
         for site in [
             r"https://acme.atlassian.net/a\b",
-            "https://acme.atlassian.net/a^b",
             "https://acme.atlassian.net/a|b",
             "https://acme.atlassian.net/a/../b",
             "https://acme.atlassian.net/./a",
@@ -614,6 +613,8 @@ mod tests {
             "https://intranet.example.com/a[b]",
             "https://intranet.example.com/a'b*c",
             "https://intranet.example.com/a%2Fb",
+            // `url` 2.5.9 added `^` to its path encode set, so both send `%5E`.
+            "https://intranet.example.com/a^b",
         ] {
             assert_eq!(
                 validate_site_url(site),

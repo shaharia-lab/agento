@@ -114,7 +114,7 @@ pub enum Mismatch {
     PathDoesNotDecode,
     /// `url` renders its path differently from Go's `EscapedPath()`.
     ///
-    /// Go escapes `\ ^ |` in a path and `url` does not; `url` removes dot
+    /// Go escapes `\ |` in a path and `url` does not; `url` removes dot
     /// segments and `net/url` never does. Note the comparison is against
     /// **`EscapedPath()`** and not against `escape(Path, encodePath)`: the
     /// second is only the first's fallback, since Go prefers the raw text
@@ -362,6 +362,9 @@ mod tests {
             // rewrite them, and `url` agrees.
             ("https://intranet.example.com/a!b(c)[d]", "/a!b(c)[d]"),
             ("https://intranet.example.com/a%2Fb", "/a%2Fb"),
+            // `url` 2.5.9 added `^` to its path encode set, so it now agrees
+            // with Go's `%5E`.
+            ("https://intranet.example.com/a^b", "/a%5Eb"),
             // A well-formed escape decoding to non-UTF-8 is a path Go serves.
             ("https://acme.atlassian.net/a%FFb", "/a%FFb"),
         ] {
@@ -420,7 +423,6 @@ mod tests {
     fn a_base_path_the_two_parsers_encode_differently_is_refused() {
         for raw in [
             r"https://acme.atlassian.net/a\b",
-            "https://acme.atlassian.net/a^b",
             "https://acme.atlassian.net/a|b",
             "https://acme.atlassian.net/a/../b",
             "https://acme.atlassian.net/./a",
