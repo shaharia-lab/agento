@@ -319,7 +319,7 @@ fn due(jti: &str, now: i64) -> bool {
 /// is what stands between a request and its answer. The write goes through
 /// [`crate::native::db::blocking`] because `open_read_write` sets a five-second
 /// busy timeout, so a call meeting a lock held by the session scanner's batch
-/// writer parks its thread for up to that long — the rule `CLAUDE.md` records
+/// writer parks its thread for up to that long — the rule `AGENTS.md` records
 /// for the scheduler and the trigger dispatcher, and this is a third caller
 /// reached from neither a request handler nor a timer but from the guard itself.
 ///

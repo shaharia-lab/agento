@@ -1003,7 +1003,7 @@ export function TasksView({
                           means "run", and the run it was mistaken for did not
                           exist anywhere in the product (#541). Neither carries
                           a `+`: both act on a record that already exists, which
-                          is the rule in CLAUDE.md → *A form's actions are a
+                          is the rule in AGENTS.md → *A form's actions are a
                           fixed grammar*. */}
                       {/* Disabled while the draft is dirty — which is exactly
                           when `save` above is enabled. The run reads the stored

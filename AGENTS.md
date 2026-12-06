@@ -25,11 +25,11 @@ specification; a sentence about a process is a story.**
 
 ## Where the notes live, and how to add to them
 
-**There is exactly one `CLAUDE.md`, and it is this file, at the repository
+**There is exactly one `AGENTS.md`, and it is this file, at the repository
 root.** Everything subsystem-deep lives in `docs/internal/<area>.md`, indexed by
 the table below — so its size is not charged to every session.
 
-The cost of that, stated plainly: Claude Code auto-loads a nested `CLAUDE.md`
+The cost of that, stated plainly: Claude Code auto-loads a nested instruction file
 when a file in its directory is read, and it does **not** auto-load a
 `docs/internal/*.md`. Nothing will hand you the area's note. **Read the row for
 the area you are about to change before you change it** — that reading is
@@ -55,9 +55,9 @@ required, not optional, and this table is the only thing that will prompt it.
 | `parity/` | `parity/README.md` — what the goldens are and what freezing them cost |
 
 **Budget: this file stays under 40,000 characters, and it is the only
-`CLAUDE.md` the repository may contain.** `scripts/check-claude-md-size.sh`
+`AGENTS.md` the repository may contain.** `scripts/check-claude-md-size.sh`
 enforces both and CI runs it on every PR; the limit exists because Claude Code
-truncates a `CLAUDE.md` past 150k characters and this file was 304k when #553
+truncates an instruction file past 150k characters and this file was 304k when #553
 split it, so the bottom third was never read. The one-file rule is the
 maintainer's (#580): the subsystem notes total over 320k characters, so they
 live beside the guides in `docs/internal/` rather than beside the code.
@@ -68,7 +68,8 @@ Where a new note goes:
   rule, a convention that applies to every view — goes here, in a paragraph.
 - **Anything about one subsystem** goes in that area's `docs/internal/<area>.md`.
   If the area has none, add the file — with the header the others carry — and a
-  row in the table above. **Never add a second `CLAUDE.md` anywhere.**
+  row in the table above. **Never add a second `AGENTS.md`, or any
+  `CLAUDE.md`, anywhere.**
 - **Why a byte is the way it is** belongs in the module's `//!` doc beside the
   byte, with the area doc pointing at it. Prefer *rule → why (one sentence)
   → where it is enforced (file or test name)* over a narrative of the PR that

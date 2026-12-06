@@ -15,7 +15,7 @@
 //! there would be a permanent divergence in the one place the port keeps
 //! honest. Commands registered through `invoke_handler` also bypass the ACL
 //! entirely, so this needs no capability edit — see the `remote.urls` note in
-//! `CLAUDE.md` for why that matters in release builds. The cost is that the
+//! `AGENTS.md` for why that matters in release builds. The cost is that the
 //! pane is blank in a plain browser tab (`npm run dev`), where there is no
 //! log file to read either way.
 //!

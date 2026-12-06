@@ -11,7 +11,7 @@
 //! and are **not** touched here. They matter to this port for one reason: the
 //! webhook route is mounted at the *root* rather than under `/api`, arrives with
 //! a foreign `Host`, and is authenticated by its own secret token, so
-//! `guards.rs` deliberately does not cover it — see the root `CLAUDE.md`.
+//! `guards.rs` deliberately does not cover it — see the root `AGENTS.md`.
 //! Nothing in this module is on that path.
 //!
 //! `webhook.go` is likewise unported: it answers the integration's webhook

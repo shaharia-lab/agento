@@ -166,7 +166,7 @@ Issue comments (for additional context):
 ---
 
 ## Project Context
-- Read `CLAUDE.md` in the worktree root for architecture, commands, and conventions
+- Read `AGENTS.md` in the worktree root for architecture, commands, and conventions
 - Read relevant source files before modifying them
 - Follow all existing patterns and conventions — do not invent new ones
 - Import direction: config <- service <- api (never reverse)
@@ -194,7 +194,7 @@ Implement the issue completely. When done, provide a handoff report in this exac
 ---
 
 ## Rules
-- ALWAYS read CLAUDE.md and relevant source files before modifying anything
+- ALWAYS read AGENTS.md and relevant source files before modifying anything
 - ALWAYS run `make test` and `make lint` after your changes (run from <WORKTREE_PATH>)
 - If frontend was changed, also run `cd <WORKTREE_PATH>/frontend && npm run typecheck && npm run lint`
 - NEVER commit, push, or run any git commands

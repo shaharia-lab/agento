@@ -29,7 +29,7 @@
 //!   error rather than a typed not-found, so the error mapping falls through to
 //!   its default arm. Inherited behaviour, reproduced: the case is detected,
 //!   nothing is written, and the answer is a 500. It is on the known-bugs list
-//!   in `CLAUDE.md`.
+//!   in `AGENTS.md`.
 
 use std::path::{Path, PathBuf};
 

@@ -4,7 +4,7 @@ Setting up, running and testing Agento Desktop locally.
 
 Read [Architecture](architecture.md) first if you have not. The full working
 notes, with the reasoning behind individual decisions, are in
-[`CLAUDE.md`](../CLAUDE.md).
+[`AGENTS.md`](../AGENTS.md).
 
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
@@ -134,7 +134,7 @@ src-tauri/
   tests/             integration tests
 parity/              the frozen wire-format spec; see parity/README.md
 docs/                this documentation
-CLAUDE.md            the working notes; docs/internal/ holds one per subsystem
+AGENTS.md            the working notes; docs/internal/ holds one per subsystem
 ```
 
 ---

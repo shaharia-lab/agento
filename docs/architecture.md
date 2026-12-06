@@ -3,7 +3,7 @@
 How Agento is put together, and why.
 
 For the exhaustive working notes, including the reasoning behind individual
-decisions, read [`CLAUDE.md`](../CLAUDE.md). This document is the map;
+decisions, read [`AGENTS.md`](../AGENTS.md). This document is the map;
 that one is the territory.
 
 - [The short version](#the-short-version)

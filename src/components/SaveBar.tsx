@@ -23,7 +23,7 @@
    `integrations.css` still gets a styled strip.
 
    The verbs are `lib/formVerbs.ts`'s and are not overridable — that grammar is
-   repo-wide (`CLAUDE.md` → *Conventions*) and a per-view label is how it came
+   repo-wide (`AGENTS.md` → *Conventions*) and a per-view label is how it came
    apart the first time:
 
    - **The primary verb follows existence**: `Create` while the record does not

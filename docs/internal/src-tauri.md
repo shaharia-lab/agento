@@ -35,7 +35,7 @@ parity/          frozen goldens from the Go server; see parity/README.md
 command is denied — silently.** This is the single most expensive thing to
 re-discover in this shell, because it fails *only in release builds* and it
 fails with no error anywhere. `lib.rs` navigates a release window to
-`http://127.0.0.1:<port>` so the UI is same-origin with the API (the root `CLAUDE.md`, *Architecture*), and Tauri's ACL classifies a webview by comparing
+`http://127.0.0.1:<port>` so the UI is same-origin with the API (the root `AGENTS.md`, *Architecture*), and Tauri's ACL classifies a webview by comparing
 its URL against `tauri://localhost` in release or the configured `devUrl` in
 debug — so that window is **remote** while the identical dev window on
 `http://localhost:1420` is **local**. A capability with no `remote` block is

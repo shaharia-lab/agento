@@ -1,6 +1,6 @@
 ---
 name: context-updater
-description: Identifies and updates outdated documentation and AI context files (CLAUDE.md, README.md, docs/). Use after feature work, PRs, or periodically to keep contexts accurate for AI agents. Surgical updates only — no unnecessary changes.
+description: Identifies and updates outdated documentation and AI context files (AGENTS.md, README.md, docs/). Use after feature work, PRs, or periodically to keep contexts accurate for AI agents. Surgical updates only — no unnecessary changes.
 context: fork
 agent: general-purpose
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
@@ -33,7 +33,7 @@ If no scope is provided, check changes since the last 7 days.
 
 ### Step 2: Read all current documentation
 Read every documentation and context file:
-- `CLAUDE.md` — primary AI agent context (cross-cutting rules only)
+- `AGENTS.md` — primary AI agent context (cross-cutting rules only)
 - every subsystem note (`docs/internal/*.md`) — one per area, indexed by the root file's *Where the notes live* table; subsystem detail goes there, never into the root file
 - `README.md` — project overview and setup
 - `docs/*.md` — all documentation files
@@ -83,10 +83,10 @@ For each documentation gap found:
 
 ## What to Check
 
-### CLAUDE.md
+### AGENTS.md
 This is the most critical file — AI agents read it on every interaction.
 
-**It is split (#553), and the root file is the only `CLAUDE.md` (#580).** The
+**It is split (#553), and the root file is the only `AGENTS.md` (#580).** The
 root file holds only what every session needs; each subsystem has its own
 `docs/internal/<area>.md` (the root file's *Where the notes live* table is the
 index). When a change touches one subsystem, update *that* file. The root file
@@ -161,7 +161,7 @@ After listing all findings, apply the changes using Edit/Write tools.
 
 | File | Status | Changes Made |
 |------|--------|-------------|
-| CLAUDE.md | Updated / Current | [what changed] |
+| AGENTS.md | Updated / Current | [what changed] |
 | README.md | Updated / Current | [what changed] |
 | docs/X.md | Updated / Current / Created | [what changed] |
 | .claude/skills/X/SKILL.md | Updated / Current | [what changed] |

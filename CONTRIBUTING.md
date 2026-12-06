@@ -42,7 +42,7 @@ Before making code changes, read the developer documentation in the [`docs/`](do
 - [Architecture](docs/architecture.md) — stack, process model, the native backend, the Claude SDK
 - [Releasing](docs/releasing.md) — cutting a release, the guards, the update manifest
 
-[`CLAUDE.md`](CLAUDE.md) and the per-area notes it indexes under
+[`AGENTS.md`](AGENTS.md) and the per-area notes it indexes under
 [`docs/internal/`](docs/internal) are the full working notes behind those
 guides: every decision, with the reasoning and the failures behind it.
 
@@ -120,7 +120,7 @@ real Claude corpus or the Claude Code CLI — see
 - Add tests for new functionality and bug fixes.
 - Do not introduce security vulnerabilities (see OWASP top 10).
 - Avoid over-engineering — solve the problem at hand without unnecessary abstractions.
-- Respect the existing architecture (see `CLAUDE.md` for details).
+- Respect the existing architecture (see `AGENTS.md` for details).
 - `parity/` holds frozen goldens that specify Agento's wire format. Change one by deliberate edit with a reason, never by refreshing until green — read [`parity/README.md`](parity/README.md) first.
 
 ### Documentation
@@ -148,7 +148,7 @@ AI-generated contributions are welcome and go through the same process as human 
 4. Code must meet the same quality and security standards.
 5. Pull requests are reviewed with the same rigor.
 
-The `CLAUDE.md` file at the root of the repository contains project-specific instructions, architecture details, and conventions that AI agents should follow when contributing.
+The `AGENTS.md` file at the root of the repository contains project-specific instructions, architecture details, and conventions that AI agents should follow when contributing.
 
 ## License
 

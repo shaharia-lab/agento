@@ -139,7 +139,7 @@ This project releases on Linux, macOS, and Windows. Check every change for porta
 
 ### 11. Documentation
 - Does the PR description clearly explain what and why?
-- Do existing docs (README, API docs, architecture docs, CLAUDE.md) need updating?
+- Do existing docs (README, API docs, architecture docs, AGENTS.md) need updating?
 - Are there new configuration options that need documenting?
 - Are there new API endpoints that need documenting?
 - Does this PR warrant a new doc (migration guide, design doc, ADR)?

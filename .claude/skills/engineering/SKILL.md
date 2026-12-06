@@ -39,7 +39,7 @@ step.
 
 | Source | Path | Contains |
 |--------|------|----------|
-| AI Context | `CLAUDE.md` | The full working notes: every decision with its reasoning |
+| AI Context | `AGENTS.md` | The full working notes: every decision with its reasoning |
 | Project Overview | `README.md` | Features, install, the tour |
 | Architecture | `docs/architecture.md` | Stack, process model, backend, SDK, design principles |
 | Development Guide | `docs/development.md` | Dev workflow, layout, tests, conventions |
@@ -85,7 +85,7 @@ If your changes are significant, suggest running these after implementation:
 ## How to Work
 
 ### Step 1: Gather context
-1. Read `CLAUDE.md` for project conventions and architecture
+1. Read `AGENTS.md` for project conventions and architecture
 2. Read relevant docs from the documentation index above
 3. Read existing code in the area you'll be modifying
 4. Understand the existing patterns — how similar features are implemented

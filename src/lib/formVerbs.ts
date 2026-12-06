@@ -25,7 +25,7 @@
    is what stands in for the test — respell a literal below and CI fails.
 
    The `+` icon rule cannot be expressed here, because it is the *absence* of an
-   `<Icon name="plus" />` beside these labels. It is written down in `CLAUDE.md`
+   `<Icon name="plus" />` beside these labels. It is written down in `AGENTS.md`
    under *Conventions*, with the rest of the grammar.
 
    #518 added the third verb — the destructive one — for the same reason and by

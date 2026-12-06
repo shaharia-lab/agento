@@ -136,7 +136,7 @@ pub fn profiles_path(dir: &str) -> String {
 /// the local Administrators group), but `CLAUDE_CONFIG_DIR=C:\ProgramData\claude`
 /// inherits a world-readable one. `0600` would have bounded that and this does
 /// not — which is the honest statement of the trade, and it is on the
-/// known-gaps list in `CLAUDE.md`.
+/// known-gaps list in `AGENTS.md`.
 ///
 /// The alternative — building an explicit DACL through `SetSecurityInfo` — was
 /// considered and declined: it needs a new `windows-sys` surface that this

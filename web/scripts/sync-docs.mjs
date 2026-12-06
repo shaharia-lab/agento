@@ -5,7 +5,7 @@
  * links, no frontmatter, an inline table of contents at the top of each file.
  * None of that is wrong; it is just not what Starlight consumes. So rather
  * than reshaping the source (which would degrade it for everyone reading the
- * repository, and break README.md and CLAUDE.md's own pointers), this rewrites
+ * repository, and break README.md and AGENTS.md's own pointers), this rewrites
  * a copy at build time:
  *
  *   - the H1 becomes the frontmatter `title`, and is removed from the body,
@@ -13,7 +13,7 @@
  *   - the lead paragraph becomes `description` (used for <meta> and search);
  *   - the inline TOC list is dropped, because Starlight renders one;
  *   - `installation.md#updates` becomes `/docs/installation/#updates`;
- *   - a link that leaves docs/ (`../CLAUDE.md`) becomes a GitHub blob URL,
+ *   - a link that leaves docs/ (`../AGENTS.md`) becomes a GitHub blob URL,
  *     since those files have no page on this site;
  *   - screenshots are copied to public/ and their links repointed.
  *
@@ -50,7 +50,7 @@ function rewriteLinks(body) {
     const inDocs = hrefFor(target);
     if (inDocs) return `](${inDocs}${title})`;
 
-    // Anything else is not a page on this site: CLAUDE.md, README.md,
+    // Anything else is not a page on this site: AGENTS.md, README.md,
     // parity/, source files. Real destinations, just not published here.
     //
     // **A relative link into a docs/ subdirectory comes out wrong**, because

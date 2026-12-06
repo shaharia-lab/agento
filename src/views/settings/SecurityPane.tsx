@@ -27,7 +27,7 @@ import "../../styles/security.css";
    Three things it deliberately does not do, each for a reason worth keeping:
 
    - **It never shows the private key**, and no route would return it. That is
-     `CLAUDE.md`'s standing rule about stored secrets, and it applies harder to a
+     `AGENTS.md`'s standing rule about stored secrets, and it applies harder to a
      durable signing key than to anything it was written for: rendering it would
      put the key in an `/api` response body, in this webview's DOM, and in any
      screenshot of this page. Nothing needs it — what another service consumes is
@@ -35,7 +35,7 @@ import "../../styles/security.css";
    - **It never re-shows a created token.** Nothing stores it, so this is not a
      policy that could be relaxed: the response to the creation request is the
      only copy that will ever exist.
-   - **It uses no `window.confirm`.** That wedges the WebView (see `CLAUDE.md`),
+   - **It uses no `window.confirm`.** That wedges the WebView (see `AGENTS.md`),
      so revoke and regenerate are inline two-step confirmations like the profile
      deletes in the parent view.
 
