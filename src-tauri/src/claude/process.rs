@@ -1508,7 +1508,7 @@ mod win32 {
     const INFINITE: u32 = u32::MAX;
 
     #[link(name = "kernel32")]
-    extern "system" {
+    unsafe extern "system" {
         fn OpenProcess(access: u32, inherit: i32, pid: u32) -> Handle;
         fn GetProcessTimes(
             process: Handle,
