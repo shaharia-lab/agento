@@ -39,18 +39,18 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
+use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};
-use axum::http::{header, HeaderMap, StatusCode};
+use axum::http::{HeaderMap, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::Router;
 use chrono::Utc;
 use ferrox_providers::anthropic_types::{
     self, AnthropicMessagesRequest, AnthropicModelObject, AnthropicModelsResponse,
 };
-use ferrox_providers::error::{anthropic_error_body, openai_error_body, ProxyError};
+use ferrox_providers::error::{ProxyError, anthropic_error_body, openai_error_body};
 use ferrox_providers::types::{ChatCompletionRequest, ModelObject, ModelsResponse};
 use serde_json::Value;
 
@@ -313,10 +313,9 @@ fn presented_credential(headers: &HeaderMap) -> String {
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
+        && !bearer.is_empty()
     {
-        if !bearer.is_empty() {
-            return bearer.to_string();
-        }
+        return bearer.to_string();
     }
     headers
         .get(X_API_KEY)

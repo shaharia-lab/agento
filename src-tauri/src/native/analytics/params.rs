@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use chrono::{DateTime, Datelike, Timelike, Utc};
 use chrono_tz::Tz;
 
-use super::buckets::{go_date, Granularity};
+use super::buckets::{Granularity, go_date};
 
 /// Filtering and bucketing for one analytics request.
 #[derive(Debug, Clone)]
@@ -53,16 +53,16 @@ impl AnalyticsParams {
         let mut to = now;
 
         let raw_from = get("from");
-        if !raw_from.is_empty() {
-            if let Some(t) = parse_analytics_date(&raw_from, loc) {
-                from = t;
-            }
+        if !raw_from.is_empty()
+            && let Some(t) = parse_analytics_date(&raw_from, loc)
+        {
+            from = t;
         }
         let raw_to = get("to");
-        if !raw_to.is_empty() {
-            if let Some(t) = parse_range_end(&raw_to, loc) {
-                to = t;
-            }
+        if !raw_to.is_empty()
+            && let Some(t) = parse_range_end(&raw_to, loc)
+        {
+            to = t;
         }
 
         Ok(AnalyticsParams {

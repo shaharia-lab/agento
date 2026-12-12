@@ -888,10 +888,10 @@ async fn a_crash_after_the_handshake_surfaces_stderr_as_a_system_error() {
 
     let mut saw = None;
     while let Some(event) = stream.next_event().await {
-        if let Some(system) = &event.system {
-            if system.subtype == "error" {
-                saw = Some(system.error.clone());
-            }
+        if let Some(system) = &event.system
+            && system.subtype == "error"
+        {
+            saw = Some(system.error.clone());
         }
     }
 
@@ -940,10 +940,10 @@ fn process_alive(marker: &str) -> bool {
     };
     for entry in entries.flatten() {
         let cmdline = entry.path().join("cmdline");
-        if let Ok(raw) = std::fs::read(&cmdline) {
-            if String::from_utf8_lossy(&raw).contains(marker) {
-                return true;
-            }
+        if let Ok(raw) = std::fs::read(&cmdline)
+            && String::from_utf8_lossy(&raw).contains(marker)
+        {
+            return true;
         }
     }
     false

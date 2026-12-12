@@ -15,7 +15,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use agento_lib::claude_cli::{executable, resolve, Source};
+use agento_lib::claude_cli::{Source, executable, resolve};
 
 /// launchd's environment, verbatim. This is what a macOS app launched from
 /// Finder, the Dock or Spotlight gets — no Homebrew, no nvm, no npm prefix,

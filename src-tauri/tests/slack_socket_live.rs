@@ -66,7 +66,7 @@ use std::time::{Duration, Instant};
 
 use agento_lib::native::integrations::registry;
 use agento_lib::native::integrations::slack::inbound;
-use agento_lib::native::integrations::slack::socket::{self, SocketOptions, STATUS_CONNECTED};
+use agento_lib::native::integrations::slack::socket::{self, STATUS_CONNECTED, SocketOptions};
 use agento_lib::native::{db, migrate};
 
 /// The integration id every row in this suite hangs off.

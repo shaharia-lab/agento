@@ -24,9 +24,9 @@
 //! run here because CI has no Python JWT library; it is the by-hand check for
 //! anyone changing this surface, and its header says so.
 
+use agento_lib::native::security::JWKS_PATH;
 use agento_lib::native::security::keys::Keypair;
 use agento_lib::native::security::token::{self, Scope};
-use agento_lib::native::security::JWKS_PATH;
 use axum::http::Method;
 use base64::Engine;
 

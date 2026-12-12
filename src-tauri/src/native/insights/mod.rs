@@ -53,7 +53,7 @@ pub mod worker;
 
 use axum::http::Method;
 
-use crate::native::{db, gojson, settings, Answer, Ctx, Endpoint, Request};
+use crate::native::{Answer, Ctx, Endpoint, Request, db, gojson, settings};
 
 /// This module's entry in `native::ENDPOINTS`.
 pub const ENDPOINT: Endpoint = Endpoint {

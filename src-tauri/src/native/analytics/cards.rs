@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use super::report::{round_to, ModelCostStat};
+use super::report::{ModelCostStat, round_to};
 use crate::native::pricing::Resolver;
 use crate::native::sessions::summary::SessionSummary;
 

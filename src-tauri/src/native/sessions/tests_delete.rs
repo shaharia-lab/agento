@@ -10,7 +10,7 @@ use rusqlite::params;
 
 use super::*;
 use crate::native::sessions::serve;
-use crate::native::{writes, Ctx, Request};
+use crate::native::{Ctx, Request, writes};
 
 /// The stamp the scanner writes: `gotime::now_go_text()`'s shape.
 const EXPIRED_AT: &str = "2026-09-01 08:30:00 +0000 UTC";
@@ -223,12 +223,11 @@ impl Fixture {
                 "SELECT session_id FROM claude_session_cache ORDER BY session_id, project_path",
             )
             .expect("prepare");
-        let ids = stmt
-            .query_map([], |r| r.get(0))
+
+        stmt.query_map([], |r| r.get(0))
             .expect("ids")
             .collect::<Result<_, _>>()
-            .expect("id");
-        ids
+            .expect("id")
     }
 }
 
@@ -538,10 +537,10 @@ fn the_facets_count_under_the_same_bound_is_what_the_bulk_delete_removes() {
         &[],
     );
     assert_eq!(facets.status, StatusCode::OK);
-    let total = serde_json::from_str::<serde_json::Value>(body(&facets)).expect("facets json")
-        ["total"]
-        .as_u64()
-        .expect("total");
+    let total =
+        serde_json::from_str::<serde_json::Value>(body(&facets)).expect("facets json")["total"]
+            .as_u64()
+            .expect("total");
     assert_eq!(total, 3, "old-1, old-2 and old-back");
 
     let answer = f.delete_before(BEFORE);

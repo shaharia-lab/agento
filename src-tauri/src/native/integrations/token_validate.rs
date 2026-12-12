@@ -73,7 +73,7 @@ use serde::Serialize;
 
 use crate::claude::CancellationToken;
 use crate::native::writes::WriteError;
-use crate::native::{goquote, Answer};
+use crate::native::{Answer, goquote};
 
 use super::check::{CheckFailure, CheckKind};
 use super::registry;
@@ -221,14 +221,14 @@ fn validate_token_auth(db_path: &Path, row: &registry::HostingRow) -> Result<(),
             // about a credential that is no longer in use, so it goes — and the
             // reload is what stops the server hosting the refused one.
             if failure.kind == CheckKind::Rejected && clears_on_refusal(row) {
-                if row.is_authenticated() {
-                    if let Err(e) = clear_auth(db_path, &row.id) {
-                        log::warn!(
-                            "could not clear the authorisation of an integration \
+                if row.is_authenticated()
+                    && let Err(e) = clear_auth(db_path, &row.id)
+                {
+                    log::warn!(
+                        "could not clear the authorisation of an integration \
                              whose credential was refused: id={:?} error={e}",
-                            row.id
-                        );
-                    }
+                        row.id
+                    );
                 }
                 registry::reload_blocking(db_path, &row.id);
             }
@@ -376,7 +376,7 @@ async fn call(
                 error: WriteError::Fallback(format!(
                     "no token validation for integration type {other:?}"
                 )),
-            })
+            });
         }
     };
     Ok(Stored {

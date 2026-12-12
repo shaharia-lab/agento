@@ -68,7 +68,7 @@ use std::time::Duration;
 use rusqlite::Connection;
 
 use super::index::DocAccumulator;
-use super::processors::{self, SessionInsight, CURRENT_PROCESSOR_VERSION};
+use super::processors::{self, CURRENT_PROCESSOR_VERSION, SessionInsight};
 use super::store::{self, Pending};
 use crate::native::{db, pricing::Resolver, search, settings};
 
@@ -440,39 +440,42 @@ fn read_in_parallel(
         for _ in 0..crate::native::scanner::apply::scan_readers().min(items.len().max(1)) {
             let next = &next;
             let out = &out;
-            scope.spawn(move || loop {
-                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some(item) = items.get(i) else { return };
+            scope.spawn(move || {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let Some(item) = items.get(i) else { return };
 
-                let files = processors::session_files(
-                    &item.session_id,
-                    std::path::Path::new(&item.file_path),
-                );
-                let ctx = processors::Ctx {
-                    idle_gap_ms,
-                    resolver,
-                };
-                // The search document is built from the very same decode the
-                // processors consume — that is what makes indexing cost no
-                // additional file I/O. See `insights::index`.
-                let mut doc = DocAccumulator::new();
-                match processors::run(&item.session_id, &files, &ctx, &mut doc) {
-                    Ok(insight) => out
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .push(Computed {
-                            project_path: item.project_path.clone(),
-                            doc: doc.into_doc(&item.session_id, &item.project_path),
-                            insight,
-                        }),
-                    // One unreadable transcript must not cost the batch, which
-                    // is `apply.rs`'s first failure rule. The row keeps its old
-                    // version and the next sweep tries again.
-                    Err(e) => log::warn!(
-                        "insights: skipping {} at {}: {e}",
-                        item.session_id,
-                        item.file_path
-                    ),
+                    let files = processors::session_files(
+                        &item.session_id,
+                        std::path::Path::new(&item.file_path),
+                    );
+                    let ctx = processors::Ctx {
+                        idle_gap_ms,
+                        resolver,
+                    };
+                    // The search document is built from the very same decode the
+                    // processors consume — that is what makes indexing cost no
+                    // additional file I/O. See `insights::index`.
+                    let mut doc = DocAccumulator::new();
+                    match processors::run(&item.session_id, &files, &ctx, &mut doc) {
+                        Ok(insight) => {
+                            out.lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .push(Computed {
+                                    project_path: item.project_path.clone(),
+                                    doc: doc.into_doc(&item.session_id, &item.project_path),
+                                    insight,
+                                })
+                        }
+                        // One unreadable transcript must not cost the batch, which
+                        // is `apply.rs`'s first failure rule. The row keeps its old
+                        // version and the next sweep tries again.
+                        Err(e) => log::warn!(
+                            "insights: skipping {} at {}: {e}",
+                            item.session_id,
+                            item.file_path
+                        ),
+                    }
                 }
             });
         }

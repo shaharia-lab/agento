@@ -432,8 +432,7 @@ mod tests {
     /// The whole point of tracking fences: an answer *about* Markdown.
     #[test]
     fn a_fenced_block_is_copied_out_byte_for_byte() {
-        let markdown =
-            "Before **bold**\n\n```md\n## Heading\n**bold** and [a](b)\n```\n\nAfter [x](https://y)";
+        let markdown = "Before **bold**\n\n```md\n## Heading\n**bold** and [a](b)\n```\n\nAfter [x](https://y)";
         assert_eq!(
             to_mrkdwn(markdown),
             "Before *bold*\n\n```md\n## Heading\n**bold** and [a](b)\n```\n\nAfter <https://y|x>"

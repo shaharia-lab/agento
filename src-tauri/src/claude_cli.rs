@@ -349,10 +349,10 @@ pub fn cached() -> Option<Resolution> {
 ///
 /// Everything else is revalidated first — see the module header.
 pub fn executable() -> String {
-    if let Ok(explicit) = std::env::var("AGENTO_CLAUDE_EXECUTABLE") {
-        if !explicit.is_empty() {
-            return explicit;
-        }
+    if let Ok(explicit) = std::env::var("AGENTO_CLAUDE_EXECUTABLE")
+        && !explicit.is_empty()
+    {
+        return explicit;
     }
     spawnable_at(Instant::now())
         .map(|r| r.path)
@@ -454,13 +454,13 @@ pub fn spawnable_at(now: Instant) -> Option<Resolution> {
 pub fn resolve(stored_override: Option<&str>) -> Option<Resolution> {
     // 1. The explicit instruction, verbatim — see the module header for why it
     //    is not checked at all.
-    if let Ok(explicit) = std::env::var("AGENTO_CLAUDE_EXECUTABLE") {
-        if !explicit.is_empty() {
-            return Some(Resolution {
-                path: explicit,
-                source: Source::Env,
-            });
-        }
+    if let Ok(explicit) = std::env::var("AGENTO_CLAUDE_EXECUTABLE")
+        && !explicit.is_empty()
+    {
+        return Some(Resolution {
+            path: explicit,
+            source: Source::Env,
+        });
     }
 
     // 2. The stored setting. Executable-checked but not `--version`-checked: the

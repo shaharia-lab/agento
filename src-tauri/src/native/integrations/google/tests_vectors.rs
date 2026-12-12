@@ -50,8 +50,8 @@ use rmcp::ServerHandler;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::client::{api_base_lock, set_api_base, Token, TokenSource};
-use super::{google_tools, server_name, start_google_mcp_server, GOOGLE_TOOL_NAMES, SERVICES};
+use super::client::{Token, TokenSource, api_base_lock, set_api_base};
+use super::{GOOGLE_TOOL_NAMES, SERVICES, google_tools, server_name, start_google_mcp_server};
 use crate::claude::ToolServer;
 use crate::native::gojson::GoList;
 use crate::native::integrations::ServiceConfig;

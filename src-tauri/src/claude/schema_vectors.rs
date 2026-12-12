@@ -39,12 +39,12 @@
 
 use std::collections::BTreeMap;
 
-use rmcp::model::CallToolResult;
 use rmcp::ServerHandler;
+use rmcp::model::CallToolResult;
 use schemars::JsonSchema;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{new_tool, ToolServer};
+use super::{ToolServer, new_tool};
 
 /// The nested struct case — `reflectNested` on the Go side.
 ///

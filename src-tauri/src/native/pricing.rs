@@ -59,7 +59,7 @@ use serde::{Deserialize, Serialize};
 
 use super::db;
 use super::gotime::GoTime;
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 
 /// One effective-dated price row. Mirrors `pricing.Rate`.
 #[derive(Debug, Clone, Serialize)]
@@ -693,19 +693,16 @@ fn parse_effective_from(s: &str) -> Result<DateTime<Utc>, WriteError> {
         .as_bytes()
         .get(10)
         .is_some_and(|c| *c == b'T' || *c == b't');
-    if separator_is_t {
-        if let Ok(t) = DateTime::parse_from_rfc3339(s) {
-            return Ok(t.with_timezone(&Utc));
-        }
+    if separator_is_t && let Ok(t) = DateTime::parse_from_rfc3339(s) {
+        return Ok(t.with_timezone(&Utc));
     }
     let dash_positions = s.len() == 10 && s.as_bytes()[4] == b'-' && s.as_bytes()[7] == b'-';
-    if dash_positions {
-        if let Some(day) = NaiveDate::parse_from_str(s, "%Y-%m-%d")
+    if dash_positions
+        && let Some(day) = NaiveDate::parse_from_str(s, "%Y-%m-%d")
             .ok()
             .and_then(|d| d.and_hms_opt(0, 0, 0))
-        {
-            return Ok(Utc.from_utc_datetime(&day));
-        }
+    {
+        return Ok(Utc.from_utc_datetime(&day));
     }
     Err(WriteError::validation(
         "",

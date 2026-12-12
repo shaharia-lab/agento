@@ -425,11 +425,7 @@ pub fn parse_rfc3339(s: &str) -> Option<DateTime<FixedOffset>> {
             // **No range check on the hour**: the general parser has none, so
             // `+24:00` is a legal offset to Go.
             let magnitude = (zone_hour * 60 + zone_minute) * 60;
-            if negative {
-                -magnitude
-            } else {
-                magnitude
-            }
+            if negative { -magnitude } else { magnitude }
         }
         _ => return None,
     };

@@ -34,7 +34,7 @@ use serde_json::Value;
 
 use super::client::{api_base_lock, set_api_base};
 use super::{
-    server_name, start_telegram_mcp_server, telegram_tools, SERVICES, TELEGRAM_TOOL_NAMES,
+    SERVICES, TELEGRAM_TOOL_NAMES, server_name, start_telegram_mcp_server, telegram_tools,
 };
 use crate::claude::ToolServer;
 use crate::native::gojson::GoList;

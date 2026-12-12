@@ -34,11 +34,11 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::client::{api_base_lock, set_api_base};
-use super::{server_name, slack_tools, start_slack_mcp_server, SERVICES, SLACK_TOOL_NAMES};
+use super::{SERVICES, SLACK_TOOL_NAMES, server_name, slack_tools, start_slack_mcp_server};
 use crate::claude::ToolServer;
 use crate::native::gojson::GoList;
-use crate::native::integrations::registry::resolve_slack_token;
 use crate::native::integrations::ServiceConfig;
+use crate::native::integrations::registry::resolve_slack_token;
 
 // ─── The vectors ─────────────────────────────────────────────────────────────
 

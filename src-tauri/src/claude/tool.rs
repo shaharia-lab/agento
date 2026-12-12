@@ -122,7 +122,7 @@ use serde::de::DeserializeOwned;
 pub use tokio_util::sync::CancellationToken;
 
 use super::errors::Result;
-use super::mcp::{start_in_process_mcp_server, InProcessMcpServer};
+use super::mcp::{InProcessMcpServer, start_in_process_mcp_server};
 
 /// One tool: its name, its description, the schema derived from its input type,
 /// and the handler. Build these with [`new_tool`] and give them to a

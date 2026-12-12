@@ -52,7 +52,7 @@ use tokio::sync::Semaphore;
 use tokio::task::AbortHandle;
 
 use super::limiter::TaskLimiter;
-use super::{advance_past_now, build_job_definition, next_runs, setup, JobSchedule};
+use super::{JobSchedule, advance_past_now, build_job_definition, next_runs, setup};
 use crate::native::tasks::ScheduledTask;
 
 /// How long a job may park before it re-reads the wall clock. See the module

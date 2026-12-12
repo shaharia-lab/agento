@@ -258,7 +258,8 @@ async fn the_first_turn_mints_a_session_and_the_second_resumes_it() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let first = tokio::time::timeout(
         std::time::Duration::from_secs(90),
@@ -360,7 +361,8 @@ async fn a_resumed_run_is_refused_while_the_chat_is_busy_and_spawns_nothing() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     assert!(
         agento_lib::native::chat::live::registry().try_lock(&chat),
@@ -412,7 +414,8 @@ async fn a_ui_turn_is_refused_while_a_resumed_run_holds_the_lock() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let running = tokio::spawn({
         let (db, chat) = (db.clone(), chat.clone());
@@ -489,7 +492,8 @@ async fn a_turn_with_no_final_text_stores_the_user_message_and_keeps_the_session
     let cli = fake_cli(dir.path(), &result_frame("", "", [5, 6, 7, 8]), false);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     agent_run::runner()
         .resume(
@@ -543,7 +547,8 @@ async fn token_totals_are_summed_across_a_ui_turn_and_a_headless_turn() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     agent_run::runner()
         .resume(
@@ -592,7 +597,8 @@ async fn a_run_that_times_out_stores_the_question_alone_and_frees_the_lock() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     // Generous enough that the deadline can only be reached in the drain — every
     // earlier stage (`build_options`, the spawn) is inside it too, and reaching
@@ -699,7 +705,8 @@ async fn a_continued_run_takes_the_tasks_mode_over_the_chats() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     tokio::time::timeout(
         std::time::Duration::from_secs(90),
         agent_run::runner().resume(
@@ -718,7 +725,8 @@ async fn a_continued_run_takes_the_tasks_mode_over_the_chats() {
     .await
     .expect("the drain must terminate")
     .expect("the run");
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
 
     let spawned = spawns(dir.path());
     assert_eq!(spawned.len(), 1, "{spawned:?}");

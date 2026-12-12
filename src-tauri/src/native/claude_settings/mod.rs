@@ -87,10 +87,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use axum::http::Method;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
-use serde_json::value::RawValue;
 use serde_json::Value;
+use serde_json::value::RawValue;
 
-use super::writes::{finish, WriteError};
+use super::writes::{WriteError, finish};
 use super::{gojson, gopath};
 
 // ─── Paths ────────────────────────────────────────────────────────────────────
@@ -630,10 +630,10 @@ fn numbers_fit_float64(src: &[u8]) -> bool {
             let token = std::str::from_utf8(&src[start..i]).unwrap_or("");
             // A token this port cannot parse at all is one it will not judge —
             // the `Value` decode below decides, and declines if it cannot.
-            if let Ok(f) = token.parse::<f64>() {
-                if !f.is_finite() {
-                    return false;
-                }
+            if let Ok(f) = token.parse::<f64>()
+                && !f.is_finite()
+            {
+                return false;
             }
             continue;
         }
@@ -781,14 +781,14 @@ pub fn put_settings(dir: &str, body: &[u8]) -> Result<super::Answer, WriteError>
     let value = match go_any(incoming) {
         Decoded::Value(value) => value,
         Decoded::NumberOutOfRange => {
-            return Err(WriteError::BadRequest("invalid JSON settings".to_string()))
+            return Err(WriteError::BadRequest("invalid JSON settings".to_string()));
         }
         // The body is the client's, so both of these are its to fix (#670):
         // a 400 carrying the same lead as the arm above plus what was wrong.
         Decoded::Undecidable(reason) => {
             return Err(WriteError::BadRequest(format!(
                 "invalid JSON settings: {reason}"
-            )))
+            )));
         }
         // Step 1 captured a complete value, so this is a value the skip-parse
         // admits and the materializing parse refuses — a lone surrogate escape
@@ -796,7 +796,7 @@ pub fn put_settings(dir: &str, body: &[u8]) -> Result<super::Answer, WriteError>
         Decoded::NotJson => {
             return Err(WriteError::BadRequest(
                 "invalid JSON settings: the value could not be parsed".to_string(),
-            ))
+            ));
         }
     };
 

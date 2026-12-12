@@ -25,12 +25,12 @@
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use agento_lib::native::agents::{Agent, Capabilities};
-use agento_lib::native::chat::runner::{build_options, RunSpec, TurnSettings};
+use agento_lib::native::chat::runner::{RunSpec, TurnSettings, build_options};
 
 /// How long the fake login shell takes to answer. Long enough that a parked
 /// worker is unmistakable, and well inside `claude_cli`'s own 3 s `PROBE_TIMEOUT`

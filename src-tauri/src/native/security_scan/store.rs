@@ -34,7 +34,7 @@
 //! `insights::store`'s header gives: a corpus can hold one session id under two
 //! project paths.
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use super::scan::Finding;
 use crate::native::gotime;

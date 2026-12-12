@@ -63,7 +63,7 @@ use std::sync::Arc;
 use rmcp::model::{CallToolResult, ContentBlock};
 use serde_json::Value;
 
-use crate::claude::{tool_server, InProcessMcpServer, Result, ToolDef};
+use crate::claude::{InProcessMcpServer, Result, ToolDef, tool_server};
 
 use super::ServiceConfig;
 use client::{Client, TokenSource};

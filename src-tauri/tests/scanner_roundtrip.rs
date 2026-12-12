@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-use agento_lib::native::scanner::apply::{apply_changes, ScanUnit};
+use agento_lib::native::scanner::apply::{ScanUnit, apply_changes};
 use agento_lib::native::scanner::diff::diff_disk_and_cache;
 use agento_lib::native::scanner::store::load_cached_entries;
 use agento_lib::native::scanner::walk::walk_all_disk_files;

@@ -450,10 +450,10 @@ pub fn resume_spec(
     // agent chat and this closure only for a chat with none, so an override has
     // to be written into both arms or it applies to half the chats.
     let mut agent = agent;
-    if let Some(agent) = agent.as_mut() {
-        if !settings.model.is_empty() {
-            agent.model = settings.model.clone();
-        }
+    if let Some(agent) = agent.as_mut()
+        && !settings.model.is_empty()
+    {
+        agent.model = settings.model.clone();
     }
     let no_agent_model = match pick(&settings.model, &row.model) {
         model if model.is_empty() => {
@@ -721,10 +721,10 @@ fn save_messages(conn: &rusqlite::Connection, chat_id: &str, prompt: &str, answe
     if let Err(e) = append_message(conn, chat_id, "user", prompt) {
         log::warn!("failed to store user message: {e}");
     }
-    if !answer.is_empty() {
-        if let Err(e) = append_message(conn, chat_id, "assistant", answer) {
-            log::warn!("failed to store assistant message: {e}");
-        }
+    if !answer.is_empty()
+        && let Err(e) = append_message(conn, chat_id, "assistant", answer)
+    {
+        log::warn!("failed to store assistant message: {e}");
     }
 }
 
@@ -773,14 +773,12 @@ async fn collect_run_result(
         // only place a dropped tool list is visible (#556). A scheduled run has
         // no stream to put a synthetic frame on, so the finding travels out on
         // the result and reaches the `job_history` row instead.
-        if let Some(system) = event.system.as_ref() {
-            if system.subtype == crate::claude::messages::system_subtype::INIT {
-                for dropped in
-                    crate::native::chat::runner::report_tools_offered(hosted_tools, system)
-                {
-                    if dropped.whole_server {
-                        tools_not_offered.push(dropped.message());
-                    }
+        if let Some(system) = event.system.as_ref()
+            && system.subtype == crate::claude::messages::system_subtype::INIT
+        {
+            for dropped in crate::native::chat::runner::report_tools_offered(hosted_tools, system) {
+                if dropped.whole_server {
+                    tools_not_offered.push(dropped.message());
                 }
             }
         }
@@ -1144,7 +1142,7 @@ mod tests {
     /// flags, so it is pinned against them directly as well as through a spec.
     #[test]
     fn the_fail_open_rule_reads_the_mode_and_the_allow_flag() {
-        use crate::claude::options::{permission_mode, Options};
+        use crate::claude::options::{Options, permission_mode};
 
         // `Options::new()` is bypass with the flag: the SDK's own default.
         assert!(ClaudeRunner::fail_open_options(&Options::new()).is_some());

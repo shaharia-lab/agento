@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use chrono::{DateTime, Utc};
 
 use crate::native::pricing::{PricedUsage, Resolver};
-use crate::native::sessions::summary::{display_model, SessionCost, TokenUsage};
+use crate::native::sessions::summary::{SessionCost, TokenUsage, display_model};
 
 /// Prices a transcript as it is read.
 ///

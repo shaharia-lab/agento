@@ -33,7 +33,7 @@ use axum::http::{Method, StatusCode};
 use super::store::{self, WhitelistTarget};
 use crate::native::security::tokens::wire_time;
 use crate::native::writes::{self, WriteError};
-use crate::native::{db, gojson, migrate, Answer, Ctx, Request};
+use crate::native::{Answer, Ctx, Request, db, gojson, migrate};
 
 /// Every route this module claims: the single definition [`claims`] matches
 /// against, asserted as set equality with `parity/desktop_routes.json`.
@@ -212,7 +212,7 @@ fn list_findings(db_path: &std::path::Path, query: &str) -> Result<Answer, Strin
             return Answer::error(
                 StatusCode::BAD_REQUEST,
                 "status must be \"open\", \"whitelisted\" or \"false_positive\"",
-            )
+            );
         }
     };
     let conn = db::open_read_only(db_path)?;
@@ -302,7 +302,7 @@ fn whitelist_finding(
             return Err(WriteError::validation(
                 "match_hash",
                 "this finding has no value hash yet; it gets one when its session is rescanned",
-            ))
+            ));
         }
         Some(Some(hash)) => hash,
     };
@@ -369,7 +369,7 @@ fn add_whitelist(db_path: &std::path::Path, body: &[u8]) -> Result<Answer, Write
             return Err(WriteError::validation(
                 "",
                 "exactly one of rule_id and match_hash is required",
-            ))
+            ));
         }
     };
 
@@ -685,9 +685,11 @@ mod tests {
         // The hash is resolved server-side and never answered, here or in
         // the list.
         let hash = store::hash_match("leaked-value-alpha-0001");
-        assert!(!std::str::from_utf8(answer.body.as_deref().unwrap())
-            .unwrap()
-            .contains(&hash));
+        assert!(
+            !std::str::from_utf8(answer.body.as_deref().unwrap())
+                .unwrap()
+                .contains(&hash)
+        );
 
         // The same value in another session went with it; another value did not.
         assert_eq!(status_of(&file, a1), "whitelisted");
@@ -706,9 +708,11 @@ mod tests {
         assert_eq!(json(&again)["id"], entry["id"]);
         let list = call(&file, "GET", "/api/security-scan/whitelist", "", "");
         assert_eq!(json(&list).as_array().unwrap().len(), 1);
-        assert!(!std::str::from_utf8(list.body.as_deref().unwrap())
-            .unwrap()
-            .contains(&hash));
+        assert!(
+            !std::str::from_utf8(list.body.as_deref().unwrap())
+                .unwrap()
+                .contains(&hash)
+        );
     }
 
     #[test]

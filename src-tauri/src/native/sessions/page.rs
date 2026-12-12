@@ -15,11 +15,11 @@ use rusqlite::Connection;
 use serde::Serialize;
 
 use super::query::{
-    add_config_dir_scope, add_links, build_filter, cursor_value, page_sort_expr, Cursor, Filter,
-    Links, SessionQuery, Sort, Value, RELEVANCE_UNRANKED, SQL_COST_USD, SQL_TOKENS,
+    Cursor, Filter, Links, RELEVANCE_UNRANKED, SQL_COST_USD, SQL_TOKENS, SessionQuery, Sort, Value,
+    add_config_dir_scope, add_links, build_filter, cursor_value, page_sort_expr,
 };
-use super::summary::{display_model, scan, SessionCost, SessionPR, SessionSummary, TokenUsage};
 use super::summary::{SUMMARY_COLUMNS, SUMMARY_SOURCE};
+use super::summary::{SessionCost, SessionPR, SessionSummary, TokenUsage, display_model, scan};
 use crate::native::gotime::GoTime;
 use crate::native::search;
 use crate::native::settings::DataSettings;

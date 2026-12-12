@@ -39,7 +39,7 @@ pub mod update;
 
 use axum::http::Method;
 
-use crate::native::{db, gojson, settings, Answer, Ctx, Endpoint, Request};
+use crate::native::{Answer, Ctx, Endpoint, Request, db, gojson, settings};
 
 /// The routes here that exist **only** in the desktop build (#711).
 ///
@@ -222,7 +222,7 @@ fn serve(ctx: &Ctx, req: &Request) -> Result<Answer, String> {
         match page::list_page(&conn, &data_settings, &q) {
             Ok(page) => gojson::to_vec(&page).map_err(|e| format!("encoding session page: {e}"))?,
             Err(e) if e == query::ERR_CURSOR_MISMATCH => {
-                return Answer::error(axum::http::StatusCode::BAD_REQUEST, &e)
+                return Answer::error(axum::http::StatusCode::BAD_REQUEST, &e);
             }
             Err(e) => {
                 log::warn!("list claude sessions failed: {e}");

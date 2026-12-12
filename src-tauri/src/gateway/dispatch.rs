@@ -34,7 +34,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use ferrox_providers::config::RetryConfig;
 use ferrox_providers::error::ProxyError;
 use ferrox_providers::providers::{
-    build_registry, ProviderAdapter, ProviderRegistry, ProviderStream,
+    ProviderAdapter, ProviderRegistry, ProviderStream, build_registry,
 };
 use ferrox_providers::types::{ChatCompletionRequest, ChatCompletionResponse};
 
@@ -272,7 +272,7 @@ impl Dispatcher {
                             provider: target.provider.clone(),
                             model_id: target.model_id.clone(),
                         },
-                    ))
+                    ));
                 }
                 Err(e) => {
                     attempted = Some(Served {

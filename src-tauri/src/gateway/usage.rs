@@ -39,12 +39,12 @@
 //! seeded for Claude models, so OpenAI, Gemini and GLM aliases routinely miss.
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 
 use chrono::{DateTime, Utc};
 use ferrox_providers::providers::ProviderStream;
-use ferrox_providers::types::{cache_tokens, Usage};
+use ferrox_providers::types::{Usage, cache_tokens};
 
 use crate::gateway::config;
 use crate::native::{db, gotime, pricing};
@@ -921,12 +921,11 @@ mod retention_tests {
         let mut stmt = conn
             .prepare("SELECT id FROM gateway_usage_log ORDER BY id")
             .expect("prepare");
-        let rows = stmt
-            .query_map([], |r| r.get::<_, String>(0))
+
+        stmt.query_map([], |r| r.get::<_, String>(0))
             .expect("query")
             .map(|r| r.expect("row"))
-            .collect();
-        rows
+            .collect()
     }
 
     /// The horizon is a cut, and which side of it the boundary row falls on is

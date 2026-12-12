@@ -25,8 +25,8 @@
 
 use rusqlite::Connection;
 
-use super::diff::CachedEntry;
 use super::CURRENT_SCANNER_VERSION;
+use super::diff::CachedEntry;
 
 /// The revision a process with no pricing catalog reports.
 ///

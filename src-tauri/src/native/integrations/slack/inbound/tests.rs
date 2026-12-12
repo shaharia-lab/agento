@@ -32,7 +32,7 @@ use crate::native::integrations::slack::socket::AppMention;
 
 use crate::native::trigger::match_rule::RuleFilters;
 
-use super::{filtered_prompt, reply_for, strip_mention, Dropped, ERROR_REPLY, NO_RESPONSE_REPLY};
+use super::{Dropped, ERROR_REPLY, NO_RESPONSE_REPLY, filtered_prompt, reply_for, strip_mention};
 
 const BOT_USER: &str = "U0BOT";
 const CHANNEL: &str = "C1";
@@ -679,7 +679,8 @@ async fn a_top_level_mention_starts_a_chat_and_answers_in_its_thread() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-start", "xoxb-t");
     finish(handler(mention(
         "<@U0BOT> summarise the day",
@@ -688,7 +689,8 @@ async fn a_top_level_mention_starts_a_chat_and_answers_in_its_thread() {
         "s-start",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     let mapped = threads(&db);
@@ -764,7 +766,8 @@ async fn a_second_mention_in_the_thread_queues_and_resumes_the_same_chat() {
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 1200);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-resume", "xoxb-t");
 
     let first = tokio::spawn({
@@ -799,7 +802,8 @@ async fn a_second_mention_in_the_thread_queues_and_resumes_the_same_chat() {
         second.await.expect("the second handler");
     })
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert!(
@@ -930,7 +934,8 @@ async fn a_reply_in_a_task_thread_runs_the_task_fresh_when_it_does_not_continue(
     let cli = fake_cli(dir.path(), "dug into item {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-fresh",
@@ -960,7 +965,8 @@ async fn a_reply_in_a_task_thread_runs_the_task_fresh_when_it_does_not_continue(
     );
     let (job_id, triggered_by, chat_id, continues) = runs[1].clone();
     let deliveries = settled_deliveries(&db, &job_id, 1).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(triggered_by, "reply");
@@ -1025,7 +1031,8 @@ async fn a_reply_in_a_task_thread_continues_the_run_when_the_task_does() {
     assert!(masked != said, "the fixture carries something to mask");
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-continue",
@@ -1052,7 +1059,8 @@ async fn a_reply_in_a_task_thread_continues_the_run_when_the_task_does() {
     assert_eq!(runs.len(), 3);
     let third = runs[2].0.clone();
     let deliveries = settled_deliveries(&db, &third, 1).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(
@@ -1134,7 +1142,8 @@ async fn a_reply_in_a_chat_no_task_ran_resumes_it_as_before() {
     let cli = fake_cli(dir.path(), "dug into item {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-orphan",
@@ -1148,7 +1157,8 @@ async fn a_reply_in_a_chat_no_task_ran_resumes_it_as_before() {
         "s-orphan",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert!(links(&db).is_empty(), "a resume is not a run");
@@ -1208,7 +1218,8 @@ async fn a_prefixed_rule_gates_the_follow_up_in_its_own_thread_too() {
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-prefix", "xoxb-t");
 
     // Awaited one at a time: this is about what each mention decides, and the
@@ -1234,7 +1245,8 @@ async fn a_prefixed_rule_gates_the_follow_up_in_its_own_thread_too() {
         "s-prefix",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     let mapped = threads(&db);
@@ -1415,7 +1427,8 @@ async fn a_failed_run_answers_the_failure_sentence_and_keeps_the_question() {
     let cli = fake_cli(dir.path(), "not reached", "sess", true, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-fail", "xoxb-t");
     finish(handler(mention(
         "<@U0BOT> break",
@@ -1424,7 +1437,8 @@ async fn a_failed_run_answers_the_failure_sentence_and_keeps_the_question() {
         "s-fail",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(
@@ -1469,7 +1483,8 @@ async fn a_bypass_rule_is_refused_answered_and_spawns_nothing() {
     let cli = fake_cli(dir.path(), "must not run", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-bypass", "xoxb-t");
     finish(handler(mention(
         "<@U0BOT> do it",
@@ -1478,7 +1493,8 @@ async fn a_bypass_rule_is_refused_answered_and_spawns_nothing() {
         "s-bypass",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(
@@ -1525,7 +1541,8 @@ async fn a_disabled_channel_rule_silences_that_channel_only() {
     let cli = fake_cli(dir.path(), "answered", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-off", "xoxb-t");
 
     // `CHANNEL` is the silenced one.
@@ -1545,7 +1562,8 @@ async fn a_disabled_channel_rule_silences_that_channel_only() {
     let mut elsewhere = mention("<@U0BOT> hello", "1700000000.000200", "", "s-off");
     elsewhere.channel = "C2".to_string();
     finish(handler(elsewhere)).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(
@@ -1708,7 +1726,8 @@ async fn a_long_answer_arrives_as_consecutive_messages_in_one_thread() {
     let cli = fake_cli(dir.path(), &answer, "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-long", "xoxb-t");
     finish(handler(mention(
         "<@U0BOT> at length",
@@ -1717,7 +1736,8 @@ async fn a_long_answer_arrives_as_consecutive_messages_in_one_thread() {
         "s-long",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     let posted = slack.posted();
@@ -1862,7 +1882,8 @@ async fn a_linked_rules_mention_runs_the_task_and_replies_through_delivery() {
     assert!(masked != said, "the fixture carries something to mask");
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-linked",
@@ -1881,7 +1902,8 @@ async fn a_linked_rules_mention_runs_the_task_and_replies_through_delivery() {
     let (job_id, triggered_by, payload, status, chat_id) = runs[0].clone();
     // The reply is the delivery's, which the run does not wait for.
     let deliveries = settled_deliveries(&db, &job_id, 1).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(triggered_by, "slack");
@@ -1949,7 +1971,8 @@ async fn a_linked_mentions_thread_is_mapped_and_a_reply_follows_the_flags() {
         let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
         let _env = env_lock().lock().await;
-        std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
         let handler = super::handler_with_scheduler(
             &db,
             "s-linked-2",
@@ -1987,7 +2010,8 @@ async fn a_linked_mentions_thread_is_mapped_and_a_reply_follows_the_flags() {
         let runs = links(&db);
         assert_eq!(runs.len(), 2, "the reply is a run of the task");
         settled_deliveries(&db, &runs[1].0, 1).await;
-        std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
         set_api_base(None);
 
         let argv = spawns(dir.path());
@@ -2033,7 +2057,8 @@ async fn a_linked_task_with_no_reply_destination_runs_and_stays_silent() {
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-quiet",
@@ -2055,7 +2080,8 @@ async fn a_linked_task_with_no_reply_destination_runs_and_stays_silent() {
     );
     // Nothing to wait for by name, so give a stray delivery time to show.
     tokio::time::sleep(Duration::from_millis(300)).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(slack.posted(), vec![], "nothing posted");
@@ -2089,7 +2115,8 @@ async fn a_mention_refused_by_the_tasks_run_limits_is_silent_and_counted() {
     .expect("tighten the limits");
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = crate::native::schedule::runtime::detached(&db);
     let handler = super::handler_with_scheduler(&db, "s-limited", "xoxb-t", Arc::clone(&scheduler));
 
@@ -2135,7 +2162,8 @@ async fn a_mention_refused_by_the_tasks_run_limits_is_silent_and_counted() {
         "s-limited",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(slack.posted(), vec![], "neither refusal says anything");
@@ -2171,7 +2199,8 @@ async fn a_paused_linked_task_is_silent_and_a_dangling_one_answers_the_failure_s
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-refused",
@@ -2210,7 +2239,8 @@ async fn a_paused_linked_task_is_silent_and_a_dangling_one_answers_the_failure_s
         "s-refused",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(
@@ -2264,7 +2294,8 @@ async fn an_existing_thread_resumes_even_when_its_rule_is_now_linked() {
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-older",
@@ -2278,7 +2309,8 @@ async fn an_existing_thread_resumes_even_when_its_rule_is_now_linked() {
         "s-older",
     )))
     .await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert!(jobs(&db).is_empty(), "a resume is not a run");
@@ -2345,7 +2377,8 @@ async fn a_mention_from_an_unlisted_user_runs_nothing_and_is_counted_on_the_task
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler_with_scheduler(
         &db,
         "s-users",
@@ -2392,7 +2425,8 @@ async fn a_mention_from_an_unlisted_user_runs_nothing_and_is_counted_on_the_task
     .await;
     // Nothing to wait for by name, so give a stray run time to show.
     tokio::time::sleep(Duration::from_millis(300)).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(dropped_events(&db), 4);
@@ -2505,7 +2539,8 @@ async fn an_unlinked_rule_drops_an_unlisted_user_even_inside_its_own_thread() {
     let cli = fake_cli(dir.path(), "answer {n}", "sess", false, 0);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let handler = super::handler(&db, "s-plain", "xoxb-t");
     finish(handler(mention(
         "<@U0BOT> first",
@@ -2522,7 +2557,8 @@ async fn an_unlinked_rule_drops_an_unlisted_user_even_inside_its_own_thread() {
     );
     reply.user = "U9STRANGER".to_string();
     finish(handler(reply)).await;
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     set_api_base(None);
 
     assert_eq!(

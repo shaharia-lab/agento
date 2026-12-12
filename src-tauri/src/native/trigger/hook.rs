@@ -39,7 +39,7 @@ use crate::native::schedule::executor::{self, EventInput, EventRefused};
 use crate::native::schedule::runtime::{self, Scheduler};
 use crate::native::tasks::TriggeredBy;
 use crate::native::writes::WriteError;
-use crate::native::{self, gojson, Answer, BoxFuture, StreamEndpoint, StreamRequest};
+use crate::native::{self, Answer, BoxFuture, StreamEndpoint, StreamRequest, gojson};
 
 /// The one route, recorded in `parity/desktop_routes.json`.
 pub const ROUTES: &[(&str, &str)] = &[("POST", "/api/hooks/{task_id}")];

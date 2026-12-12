@@ -14,14 +14,14 @@
 //! itself is still `native::search`'s to pin; what these assert is what the list
 //! does with it.
 
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 
 use super::page::{facets, list_page};
 use super::query::{
-    build_fts_query, Cursor, SessionQuery, Sort, ERR_CURSOR_MISMATCH, RELEVANCE_UNRANKED,
+    Cursor, ERR_CURSOR_MISMATCH, RELEVANCE_UNRANKED, SessionQuery, Sort, build_fts_query,
 };
 use crate::native::migrate;
-use crate::native::search::{self, SearchDoc, SNIPPET_MARK_END, SNIPPET_MARK_START};
+use crate::native::search::{self, SNIPPET_MARK_END, SNIPPET_MARK_START, SearchDoc};
 use crate::native::settings::DataSettings;
 
 /// A migrated database — the schema the app actually runs on.

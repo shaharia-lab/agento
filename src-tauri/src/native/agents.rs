@@ -39,7 +39,7 @@ use serde::{Deserialize, Serialize};
 
 use super::db;
 use super::gojson::{GoList, GoMap, GoStruct};
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 
 /// One agent. Mirrors `config.AgentConfig`.
 #[derive(Debug, Clone, Serialize)]
@@ -221,7 +221,7 @@ fn serve_read(ctx: &super::Ctx, req: &super::Request) -> Result<super::Answer, S
             }
             // `handleGetAgent`'s own 404, body verbatim.
             None => {
-                return super::Answer::error(axum::http::StatusCode::NOT_FOUND, "agent not found")
+                return super::Answer::error(axum::http::StatusCode::NOT_FOUND, "agent not found");
             }
         },
     };
@@ -446,13 +446,13 @@ fn normalize_config_dir(agent: &mut Agent) -> Result<(), WriteError> {
             return Err(WriteError::validation(
                 "claude_config_dir",
                 format!("claude config dir {normalized:?} is not a directory"),
-            ))
+            ));
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             return Err(WriteError::validation(
                 "claude_config_dir",
                 format!("claude config dir {normalized:?} does not exist"),
-            ))
+            ));
         }
         // Any other `stat` failure — a parent the user may not search, a
         // name too long — is still about the path the request named (#670).
@@ -460,7 +460,7 @@ fn normalize_config_dir(agent: &mut Agent) -> Result<(), WriteError> {
             return Err(WriteError::validation(
                 "claude_config_dir",
                 format!("claude config dir {normalized:?} is not readable: {e}"),
-            ))
+            ));
         }
     }
 

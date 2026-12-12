@@ -566,12 +566,11 @@ impl Builder {
         let Some(mut turn) = self.current.take() else {
             return;
         };
-        if let Some(last) = turn.steps.last() {
-            if turn.end_time == GoTime::default()
-                || last.timestamp.instant() > turn.end_time.instant()
-            {
-                turn.end_time = last.timestamp;
-            }
+        if let Some(last) = turn.steps.last()
+            && (turn.end_time == GoTime::default()
+                || last.timestamp.instant() > turn.end_time.instant())
+        {
+            turn.end_time = last.timestamp;
         }
         if turn.end_time == GoTime::default() {
             turn.end_time = turn.start_time;
@@ -932,10 +931,10 @@ fn first_user_input(turns: &[JourneyTurn]) -> String {
         if step.step_type != "user_input" {
             continue;
         }
-        if let Ok(data) = serde_json::from_str::<serde_json::Value>(step.data.get()) {
-            if let Some(content) = data.get("content").and_then(|c| c.as_str()) {
-                return truncate_chars(content, SUMMARY_MAX_CHARS);
-            }
+        if let Ok(data) = serde_json::from_str::<serde_json::Value>(step.data.get())
+            && let Some(content) = data.get("content").and_then(|c| c.as_str())
+        {
+            return truncate_chars(content, SUMMARY_MAX_CHARS);
         }
     }
     String::new()
@@ -1193,9 +1192,11 @@ mod tests {
         // It stays a 404 even on a row stamped expired (#709), because the file
         // is on disk: `tests_gone.rs` pins that at the route.
         assert!(Corpus::new(&[], &[]).build(&[]).is_none());
-        assert!(Corpus::new(&["not json at all {{{".to_string()], &[])
-            .build(&[])
-            .is_none());
+        assert!(
+            Corpus::new(&["not json at all {{{".to_string()], &[])
+                .build(&[])
+                .is_none()
+        );
     }
 
     #[test]

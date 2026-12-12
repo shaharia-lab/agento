@@ -25,7 +25,7 @@
 //!   `insight_worker.go`'s `inFlight` map, and it is the one the worker in
 //!   `worker.rs` had to write differently rather than port.
 
-use rusqlite::{params, Connection, Transaction};
+use rusqlite::{Connection, Transaction, params};
 
 use super::processors::SessionInsight;
 use crate::native::gojson;

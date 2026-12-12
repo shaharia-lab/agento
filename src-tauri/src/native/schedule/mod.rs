@@ -240,12 +240,12 @@ fn build_interval_job(cfg: &ScheduleConfig) -> Result<JobDefinition, BuildError>
         )));
     }
     if cfg.every_days > 0 {
-        if !cfg.at_time.is_empty() {
-            if let Some(daily) = build_daily_at_time_job(cfg) {
-                return Ok(daily);
-            }
-            // THE SILENT FALLBACK. Go discards the error here; so does this.
+        if !cfg.at_time.is_empty()
+            && let Some(daily) = build_daily_at_time_job(cfg)
+        {
+            return Ok(daily);
         }
+        // THE SILENT FALLBACK. Go discards the error here; so does this.
         // `time.Duration(cfg.EveryDays) * 24 * time.Hour`, left to right — so
         // the `* 24` is its own wrapping int64 multiply, not part of one.
         return Ok(JobDefinition::Duration(go_duration(
@@ -668,7 +668,7 @@ pub fn fire_times(
                 definition: None,
                 error: Some(err.class()),
                 next_runs: Vec::new(),
-            }
+            };
         }
     };
     match setup(&def, loc, now) {

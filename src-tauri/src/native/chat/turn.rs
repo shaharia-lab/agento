@@ -32,7 +32,7 @@
 use std::sync::Arc;
 
 use axum::body::Body;
-use axum::http::{header, Response, StatusCode};
+use axum::http::{Response, StatusCode, header};
 use serde::Serialize;
 use serde_json::value::RawValue;
 use tokio::sync::mpsc;
@@ -42,7 +42,7 @@ use crate::claude::permissions::{PermissionContext, PermissionResult};
 use crate::claude::session::Session;
 
 use super::error_json;
-use super::live::{registry, LiveSession, CHAT_BUSY};
+use super::live::{CHAT_BUSY, LiveSession, registry};
 use super::runner::{self, RunSpec};
 use super::sse;
 
@@ -147,7 +147,7 @@ pub async fn run(
             return Ok(error_json(
                 StatusCode::NOT_FOUND,
                 &format!("chat {chat_id:?} not found"),
-            ))
+            ));
         }
         Err(e) => {
             // Go's `handleSendMessage` answers its fixed 500 and logs the

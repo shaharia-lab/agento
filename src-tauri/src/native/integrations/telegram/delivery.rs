@@ -240,11 +240,21 @@ mod tests {
         let _guard = api_base_lock().await;
         let cases: [(Reply, &str); 4] = [
             (
-                |_| (400, r#"{"ok":false,"description":"Bad Request: chat not found"}"#),
+                |_| {
+                    (
+                        400,
+                        r#"{"ok":false,"description":"Bad Request: chat not found"}"#,
+                    )
+                },
                 "chat 42 not found — the bot can only message a chat after someone there has started it or added it (Bad Request: chat not found)",
             ),
             (
-                |_| (403, r#"{"ok":false,"description":"Forbidden: bot was blocked by the user"}"#),
+                |_| {
+                    (
+                        403,
+                        r#"{"ok":false,"description":"Forbidden: bot was blocked by the user"}"#,
+                    )
+                },
                 "the bot was blocked or is not a member of chat 42 (Forbidden: bot was blocked by the user)",
             ),
             (
@@ -252,7 +262,12 @@ mod tests {
                 "the bot token was rejected — re-validate the integration (Unauthorized)",
             ),
             (
-                |_| (429, r#"{"ok":false,"description":"Too Many Requests: retry after 5"}"#),
+                |_| {
+                    (
+                        429,
+                        r#"{"ok":false,"description":"Too Many Requests: retry after 5"}"#,
+                    )
+                },
                 "sending reply chunk 1: telegram API error: Too Many Requests: retry after 5",
             ),
         ];
@@ -288,7 +303,9 @@ mod tests {
         set_api_base(None);
         assert_eq!(
             got.as_ref().map_err(String::as_str),
-            Err("sent the header; the output failed: the bot was blocked or is not a member of chat -100 (Forbidden: bot was kicked from the group chat)")
+            Err(
+                "sent the header; the output failed: the bot was blocked or is not a member of chat -100 (Forbidden: bot was kicked from the group chat)"
+            )
         );
     }
 

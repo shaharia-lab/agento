@@ -38,11 +38,11 @@ use std::collections::BTreeMap;
 use chrono_tz::Tz;
 use serde::Serialize;
 
-use super::buckets::{bucket_key, walk_buckets, walk_session_hours, Granularity};
-use super::cards::{build_insight_cards, InsightCard};
+use super::buckets::{Granularity, bucket_key, walk_buckets, walk_session_hours};
+use super::cards::{InsightCard, build_insight_cards};
 use super::params::AnalyticsParams;
 use crate::native::gotime::GoTime;
-use crate::native::sessions::summary::{display_model, SessionCost, SessionSummary};
+use crate::native::sessions::summary::{SessionCost, SessionSummary, display_model};
 
 /// The placeholder Claude Code records for locally generated events that never
 /// hit the API. Billed at zero and kept out of the model breakdowns rather than

@@ -11,7 +11,7 @@ use chrono_tz::Tz;
 use rmcp::model::{CallToolResult, ContentBlock};
 use schemars::JsonSchema;
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 
 /// Go's `time.RFC1123`, `"Mon, 02 Jan 2006 15:04:05 MST"`.
 ///

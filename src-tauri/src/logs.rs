@@ -264,11 +264,12 @@ fn read_chunk(path: &Path, max_bytes: u64, from: Option<u64>) -> Result<LogChunk
     // it starts with. Only when the read actually began mid-file: at offset 0
     // the first line is whole.
     let truncated = start > 0;
-    if truncated && reset {
-        if let Some(nl) = buf.iter().position(|b| *b == b'\n') {
-            buf.drain(..=nl);
-            start += nl as u64 + 1;
-        }
+    if truncated
+        && reset
+        && let Some(nl) = buf.iter().position(|b| *b == b'\n')
+    {
+        buf.drain(..=nl);
+        start += nl as u64 + 1;
     }
 
     // Stop at the last newline, so a line the writer is midway through is left

@@ -66,7 +66,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rmcp::model::{CallToolResult, ContentBlock};
 
-use crate::claude::{tool_server, InProcessMcpServer, Result, ToolDef};
+use crate::claude::{InProcessMcpServer, Result, ToolDef, tool_server};
 
 use super::ServiceConfig;
 use client::Client;

@@ -35,9 +35,9 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use rusqlite::{params, Connection, Transaction};
+use rusqlite::{Connection, Transaction, params};
 
-use crate::native::gotime::{to_go_string_utc, GoTime};
+use crate::native::gotime::{GoTime, to_go_string_utc};
 use crate::native::sessions::summary::SessionSummary;
 
 use super::diff::CachedEntry;

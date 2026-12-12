@@ -308,7 +308,7 @@ fn scan_object(src: &[u8]) -> Option<Object> {
                     open,
                     close: pos,
                     members,
-                })
+                });
             }
             _ => return None,
         }

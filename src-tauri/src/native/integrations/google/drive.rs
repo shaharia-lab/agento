@@ -23,7 +23,7 @@
 use schemars::JsonSchema;
 use serde_json::json;
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 use crate::native::gourl::Values;
 
 use super::client::{Api, Client, Multipart};

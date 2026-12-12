@@ -58,7 +58,7 @@ use serde::{Deserialize, Serialize};
 use super::db;
 use super::gojson::GoStruct;
 use super::gotime::GoTime;
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 
 // ─── GET /api/notifications/settings ──────────────────────────────────────────
 

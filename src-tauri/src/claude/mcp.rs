@@ -100,9 +100,9 @@
 
 use std::sync::Arc;
 
+use rmcp::ServerHandler;
 use rmcp::transport::streamable_http_server::session::never::NeverSessionManager;
 use rmcp::transport::{StreamableHttpServerConfig, StreamableHttpService};
-use rmcp::ServerHandler;
 
 use super::errors::{Error, Result};
 use super::options::McpHttpServer;
@@ -305,7 +305,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::super::tool::{new_tool, CancellationToken, ToolServer};
+    use super::super::tool::{CancellationToken, ToolServer, new_tool};
     use super::*;
     use rmcp::model::{CallToolResult, ContentBlock};
 

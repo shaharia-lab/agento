@@ -380,10 +380,12 @@ fn a_symlinked_settings_file_is_edited_through_the_link() {
 
     set_top_level_key(&indexed, &dir_string(&dir), KEY, "90").expect("write");
 
-    assert!(std::fs::symlink_metadata(settings_of(&dir))
-        .expect("lstat")
-        .file_type()
-        .is_symlink());
+    assert!(
+        std::fs::symlink_metadata(settings_of(&dir))
+            .expect("lstat")
+            .file_type()
+            .is_symlink()
+    );
     assert_eq!(
         std::fs::read(&real).expect("read"),
         b"{\"cleanupPeriodDays\":90}"

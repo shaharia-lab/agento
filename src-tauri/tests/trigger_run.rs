@@ -225,7 +225,8 @@ async fn a_rules_execution_settings_reach_the_spawned_cli() {
     let cli = fake_cli(dir.path());
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let result = tokio::time::timeout(std::time::Duration::from_secs(30), run_the_rule(&db))
         .await
         .expect("the run must finish, not hang: a `Session` here never sees stdout close")
@@ -274,7 +275,8 @@ async fn a_bypass_rule_is_refused_and_spawns_nothing() {
     let cli = fake_cli(dir.path());
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let err = match tokio::time::timeout(std::time::Duration::from_secs(30), run_the_rule(&db))
         .await
         .expect("a refusal does not wait on anything")
@@ -311,10 +313,12 @@ async fn a_rule_that_configures_nothing_runs_with_prompts_denied() {
     let cli = fake_cli(dir.path());
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     // No settings row, so the answer is `resolve`'s last rung — unless a
     // developer's own export would win over it.
-    std::env::remove_var("AGENTO_WORKING_DIR");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_WORKING_DIR") };
     tokio::time::timeout(std::time::Duration::from_secs(30), run_the_rule(&db))
         .await
         .expect("the run must finish, not hang")
@@ -360,8 +364,10 @@ async fn a_rule_with_an_unknown_stored_mode_runs_with_prompts_denied() {
     let cli = fake_cli(dir.path());
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
-    std::env::remove_var("AGENTO_WORKING_DIR");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_WORKING_DIR") };
     tokio::time::timeout(std::time::Duration::from_secs(30), run_the_rule(&db))
         .await
         .expect("the run must finish, not hang")
@@ -400,7 +406,8 @@ async fn an_unknown_mode_on_a_headless_run_is_an_error_and_spawns_nothing() {
     let cli = fake_cli(dir.path());
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let mut agent = agent();
     agent.permission_mode = "yolo".to_string();
     let rules = dispatcher::load_rules(&db, "tg").expect("load rules");
@@ -455,7 +462,8 @@ async fn a_linked_rule_runs_its_task_as_a_telegram_event() {
     let cli = fake_cli(dir.path());
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let rules = dispatcher::load_rules(&db, "tg").expect("load rules");
     let msg = agento_lib::native::trigger::receiver::TelegramMsg {
         message_id: 77,
@@ -525,7 +533,8 @@ async fn a_linked_rule_runs_its_task_as_a_telegram_event() {
         }
         tokio::time::sleep(std::time::Duration::from_millis(10)).await;
     }
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
     assert_eq!(received.len(), 1, "one delivery");
     assert_eq!(
         received[0].reply_to,
@@ -597,7 +606,8 @@ async fn an_event_asking_for_more_permissions_runs_read_only_and_changes_no_task
     let target = dir.path().join("x");
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let rules = dispatcher::load_rules(&db, "tg").expect("load rules");
     let msg = agento_lib::native::trigger::receiver::TelegramMsg {
         message_id: 78,
@@ -625,7 +635,8 @@ async fn an_event_asking_for_more_permissions_runs_read_only_and_changes_no_task
     .await
     .expect("the run must finish, not hang")
     .expect("the task ran");
-    std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
 
     let job = agento_lib::native::tasks::get_job_history(&db, &job_id)
         .expect("read")

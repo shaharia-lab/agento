@@ -520,11 +520,15 @@ async fn run_turn_with_working_dir_env(
     env: Option<&Path>,
 ) -> String {
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli);
-    std::env::remove_var("AGENTO_MCPS_FILE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_MCPS_FILE") };
     match env {
-        Some(dir) => std::env::set_var("AGENTO_WORKING_DIR", dir),
-        None => std::env::remove_var("AGENTO_WORKING_DIR"),
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        Some(dir) => unsafe { std::env::set_var("AGENTO_WORKING_DIR", dir) },
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        None => unsafe { std::env::remove_var("AGENTO_WORKING_DIR") },
     }
 
     let response = agento_lib::native::chat::turn::run(
@@ -536,7 +540,8 @@ async fn run_turn_with_working_dir_env(
     .expect("the turn should stream");
     assert_eq!(response.status(), 200);
     let collected = collect_with_timeout(response).await;
-    std::env::remove_var("AGENTO_WORKING_DIR");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_WORKING_DIR") };
     String::from_utf8(collected.to_bytes().to_vec()).expect("utf8")
 }
 
@@ -785,7 +790,8 @@ async fn a_disconnect_while_a_prompt_is_pending_releases_the_chat() {
     let id = unique_id("disconnect");
     let file = migrated_with_chat(&id);
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let response = agento_lib::native::chat::turn::run(
         file.path().to_path_buf(),
@@ -830,7 +836,8 @@ async fn a_disconnect_while_the_loop_waits_on_a_silent_cli_releases_the_chat() {
     let id = unique_id("disconnect-loop");
     let file = migrated_with_chat(&id);
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let response = agento_lib::native::chat::turn::run(
         file.path().to_path_buf(),
@@ -883,7 +890,8 @@ async fn the_body_ends_with_the_turn_even_when_a_grandchild_holds_stdout_open() 
     let id = unique_id("grandchild");
     let file = migrated_with_chat(&id);
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let response = agento_lib::native::chat::turn::run(
         file.path().to_path_buf(),
@@ -994,7 +1002,8 @@ async fn run_permission_turn(
     use http_body_util::BodyExt;
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli) };
 
     let response = agento_lib::native::chat::turn::run(
         file.path().to_path_buf(),
@@ -1247,7 +1256,8 @@ async fn run_turn_inner(
     let file = migrated_with_chat(chat_id);
     // The SDK resolves the executable from this variable, so the fake stands in
     // for a real `claude` without any code path knowing.
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli) };
 
     let response = agento_lib::native::chat::turn::run(
         file.path().to_path_buf(),
@@ -1282,10 +1292,9 @@ async fn run_turn_inner(
             for _ in 0..200 {
                 if let Some((_, input_tx, _)) =
                     agento_lib::native::chat::live::registry().get(&chat_id)
+                    && input_tx.send(answer.clone()).await.is_ok()
                 {
-                    if input_tx.send(answer.clone()).await.is_ok() {
-                        return true;
-                    }
+                    return true;
                 }
                 tokio::time::sleep(std::time::Duration::from_millis(25)).await;
             }
@@ -1348,10 +1357,13 @@ async fn run_turn_on(
     mcps: Option<&Path>,
 ) -> String {
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", cli) };
     match mcps {
-        Some(path) => std::env::set_var("AGENTO_MCPS_FILE", path),
-        None => std::env::remove_var("AGENTO_MCPS_FILE"),
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        Some(path) => unsafe { std::env::set_var("AGENTO_MCPS_FILE", path) },
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        None => unsafe { std::env::remove_var("AGENTO_MCPS_FILE") },
     }
 
     let response = agento_lib::native::chat::turn::run(
@@ -1367,7 +1379,8 @@ async fn run_turn_on(
     let body = String::from_utf8(collected.to_bytes().to_vec()).expect("utf8");
     // Still holding the guard: a fixture left behind would outlive its TempDir
     // and be read by whichever test ran next.
-    std::env::remove_var("AGENTO_MCPS_FILE");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_MCPS_FILE") };
     body
 }
 
@@ -1636,8 +1649,8 @@ async fn one_turn_emits_the_service_layer_lines_go_emits() {
 /// hold.
 #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
 async fn a_contended_write_lock_does_not_stall_the_runtime() {
-    use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{Duration, Instant};
 
     let Some(_) = python3() else {
@@ -1699,7 +1712,8 @@ async fn a_contended_write_lock_does_not_stall_the_runtime() {
     };
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let response = agento_lib::native::chat::turn::run(
         file.path().to_path_buf(),
         id.clone(),

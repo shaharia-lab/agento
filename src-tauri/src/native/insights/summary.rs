@@ -45,7 +45,7 @@ use std::collections::BTreeMap;
 use rusqlite::Connection;
 use serde::Serialize;
 
-use crate::native::analytics::params::{query_value, AnalyticsParams};
+use crate::native::analytics::params::{AnalyticsParams, query_value};
 use crate::native::analytics::report::filter_sessions;
 use crate::native::gojson;
 use crate::native::sessions::corpus;
