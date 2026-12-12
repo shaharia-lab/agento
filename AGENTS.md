@@ -497,3 +497,16 @@ these are now simply Agento's bugs, and fixing them is unblocked.
   (#675): a headless run with no mode of its own denies prompts. A task's run
   never reads the agent's mode at all: every task carries a required
   `permission_mode` (#693), and only `full` bypasses.
+
+## Git hooks
+
+Install the local Git hooks once per clone:
+
+```bash
+pre-commit install --install-hooks
+```
+
+- **Commit stage (`pre-commit`)**: file hygiene, `.env` guard, YAML/JSON/TOML checks, `actionlint`, and `cargo fmt --check`.
+- **Push stage (`pre-push`)**: mirrors `ci.yml` and `audit.yml` (`npm run build`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`, `cargo audit`, and `npm audit --omit=dev --audit-level=high`).
+
+Keep `.pre-commit-config.yaml` in sync with `.github/workflows/ci.yml` and `.github/workflows/audit.yml` when CI gates change.
