@@ -133,7 +133,7 @@ use crate::claude::InProcessMcpServer;
 
 use super::slack::socket::SocketWorker;
 use super::telegram::polling::PollWorker;
-use super::{decode_services, ServiceConfig};
+use super::{ServiceConfig, decode_services};
 
 /// One integration row, **credentials included**.
 ///
@@ -1517,7 +1517,7 @@ pub(super) fn google_oauth_token(
         Some(_) => {
             return Err(wrap(
                 "parsing oauth token: Time.UnmarshalJSON: input is not a JSON string".to_string(),
-            ))
+            ));
         }
     };
 

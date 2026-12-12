@@ -32,7 +32,7 @@ use crate::native::gourl::Values;
 use crate::native::integrations::registry::{self, SlackUnavailable};
 use crate::native::{self, Answer, BoxFuture, StreamEndpoint, StreamRequest};
 
-use super::client::{api_error_code, Client};
+use super::client::{Client, api_error_code};
 
 /// The route, recorded in `integrations::ROUTES` and so in
 /// `parity/desktop_routes.json`.

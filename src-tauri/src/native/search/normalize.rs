@@ -892,12 +892,16 @@ mod tests {
         .expect("index");
 
         assert_eq!(search::search(&conn, "auth", 10).expect("q").len(), 1);
-        assert!(search::search(&conn, "zircondrift", 10)
-            .expect("q")
-            .is_empty());
-        assert!(search::search(&conn, "quasarflux", 10)
-            .expect("q")
-            .is_empty());
+        assert!(
+            search::search(&conn, "zircondrift", 10)
+                .expect("q")
+                .is_empty()
+        );
+        assert!(
+            search::search(&conn, "quasarflux", 10)
+                .expect("q")
+                .is_empty()
+        );
     }
 
     /// The pathological shapes named in the issue. The assertion is a *bound*

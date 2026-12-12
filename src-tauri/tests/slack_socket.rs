@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 use agento_lib::native::integrations::registry;
 use agento_lib::native::integrations::slack::socket::{
-    self, AppMention, SocketOptions, STATUS_CONNECTED, STATUS_ERROR, STATUS_RECONNECTING,
+    self, AppMention, STATUS_CONNECTED, STATUS_ERROR, STATUS_RECONNECTING, SocketOptions,
 };
 use agento_lib::native::{db, migrate};
 use futures_util::{SinkExt, StreamExt};

@@ -25,10 +25,10 @@
 use std::net::SocketAddr;
 use std::time::Instant;
 
-use axum::body::Body;
-use axum::http::{header, Method, Request, Response, StatusCode, Uri};
-use axum::routing::any;
 use axum::Router;
+use axum::body::Body;
+use axum::http::{Method, Request, Response, StatusCode, Uri, header};
+use axum::routing::any;
 
 use crate::native;
 

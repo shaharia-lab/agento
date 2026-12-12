@@ -74,10 +74,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rmcp::model::{CallToolResult, ContentBlock};
 
-use crate::claude::{tool_server, InProcessMcpServer, Result, ToolDef};
+use crate::claude::{InProcessMcpServer, Result, ToolDef, tool_server};
 
-use super::base_url::{Base, Mismatch};
 use super::ServiceConfig;
+use super::base_url::{Base, Mismatch};
 use client::Client;
 
 /// The one service group. A slice rather than a constant string so it reads

@@ -35,7 +35,7 @@ use serde_json::value::RawValue;
 
 use super::db;
 use super::gotime::GoTime;
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 
 /// One chat session's metadata. Mirrors `storage.ChatSession`.
 ///
@@ -434,7 +434,7 @@ fn serve_read(ctx: &super::Ctx, req: &super::Request) -> Result<super::Answer, S
             }
             // `handleGetChat`'s own 404, answered here since #278.
             None => {
-                return super::Answer::error(axum::http::StatusCode::NOT_FOUND, "chat not found")
+                return super::Answer::error(axum::http::StatusCode::NOT_FOUND, "chat not found");
             }
         },
     };
@@ -681,13 +681,13 @@ fn patch(db_path: &Path, id: &str, body: &[u8]) -> Result<super::Answer, WriteEr
     // The same 422 `create` answers, and before the transaction opens, so an
     // invalid mode mutates nothing. The runner fails a turn whose mode it does
     // not know, which makes this check the one that says which field it was.
-    if let Some(mode) = &req.permission_mode {
-        if !is_valid_permission_mode(mode) {
-            return Err(WriteError::validation(
-                "permission_mode",
-                r#"must be one of "bypass", "default", "plan", "dontAsk", or empty"#,
-            ));
-        }
+    if let Some(mode) = &req.permission_mode
+        && !is_valid_permission_mode(mode)
+    {
+        return Err(WriteError::validation(
+            "permission_mode",
+            r#"must be one of "bypass", "default", "plan", "dontAsk", or empty"#,
+        ));
     }
     let model = req.model.map(|m| m.trim().to_string());
     let title = match req.title {
@@ -1091,12 +1091,14 @@ mod tests {
             detail.session.inbound.as_ref().expect("mapped").thread_ts,
             "1788000000.000100"
         );
-        assert!(get(file.path(), "newer")
-            .expect("get")
-            .expect("found")
-            .session
-            .inbound
-            .is_none());
+        assert!(
+            get(file.path(), "newer")
+                .expect("get")
+                .expect("found")
+                .session
+                .inbound
+                .is_none()
+        );
     }
 
     /// Two chats, each with its own mapping and its own integration, still list

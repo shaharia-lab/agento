@@ -342,7 +342,7 @@ impl TokenSource {
         {
             Ok(wrapped) => wrapped.map_or_else(TokenResponse::default, |wrapped| wrapped.0),
             Err(_) if failure => {
-                return Err(retrieve_error(status, &body, &TokenResponse::default()))
+                return Err(retrieve_error(status, &body, &TokenResponse::default()));
             }
             Err(e) => return Err(format!("oauth2: cannot parse json: {e}")),
         };

@@ -1140,16 +1140,16 @@ fn prepare(
     // A built-in kind this build does not know — a row written by a newer
     // build — is refused, never run as an agent task: that would spend quota
     // on a task whose author asked for none (#699).
-    if let Some(builtin) = &task.builtin {
-        if !tasks::BUILTIN_KINDS.contains(&builtin.kind.as_str()) {
-            let message = format!("unknown built-in kind {:?}", builtin.kind);
-            log::error!(
-                "refusing a built-in run task_id={:?} error={message}",
-                task.id
-            );
-            record_failed_run(scheduler, &mut task, "", &message, run);
-            return Err(Box::new(Failed { task, message }));
-        }
+    if let Some(builtin) = &task.builtin
+        && !tasks::BUILTIN_KINDS.contains(&builtin.kind.as_str())
+    {
+        let message = format!("unknown built-in kind {:?}", builtin.kind);
+        log::error!(
+            "refusing a built-in run task_id={:?} error={message}",
+            task.id
+        );
+        record_failed_run(scheduler, &mut task, "", &message, run);
+        return Err(Box::new(Failed { task, message }));
     }
 
     // `prepareTaskRun`. Both failures record a *complete* failed job row and
@@ -1253,7 +1253,7 @@ fn prepare(
                 chat_session_id,
                 prompt,
                 step: Step::Digest(digest),
-            })
+            });
         }
         (_, digest) => digest,
     };
@@ -2587,9 +2587,11 @@ pub(crate) mod tests {
         let scheduler = test_scheduler(file.path());
         // No row, no panic, no resurrection.
         update_task_after_run(&scheduler, &mut snapshot, Utc::now(), "success");
-        assert!(tasks::get_task(file.path(), "gone")
-            .expect("read")
-            .is_none());
+        assert!(
+            tasks::get_task(file.path(), "gone")
+                .expect("read")
+                .is_none()
+        );
     }
 
     /// Finding #1 of PR #365's fourth review: a failed write-back must not
@@ -3274,9 +3276,11 @@ pub(crate) mod tests {
                 "block-j-inject"
             )
         );
-        assert!(ready
-            .prompt
-            .ends_with("\n</event-payload id=\"block-j-inject\">"));
+        assert!(
+            ready
+                .prompt
+                .ends_with("\n</event-payload id=\"block-j-inject\">")
+        );
         let Step::Agent(agent) = &ready.step else {
             panic!("a task that is not built-in runs its agent");
         };

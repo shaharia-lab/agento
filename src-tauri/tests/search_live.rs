@@ -73,9 +73,8 @@ use rusqlite::Connection;
 use agento_lib::native::db;
 use agento_lib::native::insights::{processors::CURRENT_PROCESSOR_VERSION, store, worker};
 use agento_lib::native::search::{
-    self,
+    self, SEARCH_INDEX_VERSION, SNIPPET_MARK_START, SearchDoc,
     normalize::{MESSAGE_CAP, SESSION_CAP, TOOL_RESULT_CAP},
-    SearchDoc, SEARCH_INDEX_VERSION, SNIPPET_MARK_START,
 };
 use agento_lib::native::sessions::page::{facets, list_page};
 use agento_lib::native::sessions::query::{SessionQuery, Sort};
@@ -677,10 +676,10 @@ fn shadow_bytes(conn: &Connection) -> i64 {
         [],
         |r| r.get(0),
     );
-    if let Ok(size) = via_dbstat {
-        if size > 0 {
-            return size;
-        }
+    if let Ok(size) = via_dbstat
+        && size > 0
+    {
+        return size;
     }
     let data = scalar(
         conn,

@@ -31,7 +31,7 @@
 use schemars::JsonSchema;
 use serde_json::json;
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 
 use super::calendar::base_query;
 use super::client::{Api, Client};
@@ -331,12 +331,11 @@ impl MessageList {
 /// - The recursion takes the first child that yields a **non-empty** string, so a
 ///   `text/plain` part decoding to `""` does not stop the search.
 fn extract_body(payload: &MessagePart) -> String {
-    if payload.mime_type == "text/plain" {
-        if let Some(body) = payload.body.as_ref().filter(|body| !body.0.data.is_empty()) {
-            if let Some(decoded) = super::base64_url_decode(&body.0.data) {
-                return String::from_utf8_lossy(&decoded).into_owned();
-            }
-        }
+    if payload.mime_type == "text/plain"
+        && let Some(body) = payload.body.as_ref().filter(|body| !body.0.data.is_empty())
+        && let Some(decoded) = super::base64_url_decode(&body.0.data)
+    {
+        return String::from_utf8_lossy(&decoded).into_owned();
     }
     for part in payload.parts() {
         let text = extract_body(part);

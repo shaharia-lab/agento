@@ -136,8 +136,8 @@ use crate::native::schedule::delivery::ReplyTarget;
 use crate::native::schedule::executor::{self, EventInput, EventRefused};
 use crate::native::schedule::runtime::{self, Scheduler};
 use crate::native::tasks;
-use crate::native::trigger::dispatcher::{self, Rule, ERROR_REPLY, NO_RESPONSE_REPLY};
-use crate::native::trigger::match_rule::{match_rule, sender_allowed, RuleFilters};
+use crate::native::trigger::dispatcher::{self, ERROR_REPLY, NO_RESPONSE_REPLY, Rule};
+use crate::native::trigger::match_rule::{RuleFilters, match_rule, sender_allowed};
 use crate::native::trigger::select_rule::select_rule_for_channel;
 
 use crate::native::gourl::Values;

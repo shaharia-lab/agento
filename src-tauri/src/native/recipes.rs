@@ -50,7 +50,7 @@ use serde::{Deserialize, Serialize};
 use super::gojson::{GoList, GoStruct};
 use super::security_scan::scan::mask_text;
 use super::tasks::{ScheduleConfig, ScheduledTask, TaskBuiltin, TaskDestination};
-use super::writes::{decode_body, WriteError};
+use super::writes::{WriteError, decode_body};
 
 /// The only recipe version this build reads and writes.
 pub const RECIPE_VERSION: i64 = 1;

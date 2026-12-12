@@ -297,10 +297,10 @@ pub fn default_claude_config_dir() -> String {
 /// agent's per-run override resolves *against* this and a second copy of the
 /// precedence would be a second thing to keep in step.
 pub(crate) fn run_config_dir(stored: &str) -> String {
-    if let Ok(env) = std::env::var("CLAUDE_CONFIG_DIR") {
-        if let Some(dir) = absolute_dir(&normalize(&env)) {
-            return dir;
-        }
+    if let Ok(env) = std::env::var("CLAUDE_CONFIG_DIR")
+        && let Some(dir) = absolute_dir(&normalize(&env))
+    {
+        return dir;
     }
     if let Some(dir) = absolute_dir(&normalize(stored)) {
         return dir;
@@ -412,11 +412,11 @@ pub fn resolve(stored: UserSettings) -> SettingsResponse {
     if let Some(model) = env_value("AGENTO_DEFAULT_MODEL") {
         settings.default_model = model;
         model_from_env = true;
-    } else if let Some(sonnet) = env_value("ANTHROPIC_DEFAULT_SONNET_MODEL") {
-        if !model_in_file {
-            settings.default_model = sonnet;
-            model_from_env = true;
-        }
+    } else if let Some(sonnet) = env_value("ANTHROPIC_DEFAULT_SONNET_MODEL")
+        && !model_in_file
+    {
+        settings.default_model = sonnet;
+        model_from_env = true;
     }
     if let Some(dir) = env_value("AGENTO_WORKING_DIR") {
         settings.default_working_dir = dir;
@@ -1753,9 +1753,11 @@ mod tests {
             default_dir: "/home/u/.claude".into(),
         })
         .expect("encode");
-        assert!(String::from_utf8(body)
-            .expect("utf8")
-            .contains(r#""candidates":null"#));
+        assert!(
+            String::from_utf8(body)
+                .expect("utf8")
+                .contains(r#""candidates":null"#)
+        );
     }
 
     // ─── PUT /api/settings ────────────────────────────────────────────────────
@@ -2566,9 +2568,11 @@ mod tests {
             .expect("columns")
             .collect::<Result<_, _>>()
             .expect("columns");
-        assert!(names
-            .iter()
-            .any(|n| n == "claude_retention_prompt_answered"));
+        assert!(
+            names
+                .iter()
+                .any(|n| n == "claude_retention_prompt_answered")
+        );
         names
             .iter()
             .filter(|name| *name != "claude_retention_prompt_answered")

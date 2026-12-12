@@ -20,7 +20,7 @@
 use crate::claude::CancellationToken;
 use crate::native::integrations::check::CheckFailure;
 
-use super::client::{api_base, http_client, read_capped, TelegramResponse};
+use super::client::{TelegramResponse, api_base, http_client, read_capped};
 
 /// `botUser` — only `username` is read, but the decode has to fail where Go's
 /// fails, so the other three are declared with their Go types. `id` is an

@@ -178,7 +178,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 
 use super::gotime::GoTime;
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 
 /// One integration as `scrubIntegration` renders it.
 ///
@@ -981,7 +981,7 @@ fn serve(ctx: &super::Ctx, req: &super::Request) -> Result<super::Answer, String
                 return super::Answer::error(
                     axum::http::StatusCode::NOT_FOUND,
                     &format!("integration {id:?} not found"),
-                )
+                );
             }
         },
 
@@ -2551,9 +2551,11 @@ mod tests {
         assert_eq!(rules[1].filter_prefix, "/go");
 
         // An unknown integration is an empty list, not a failure.
-        assert!(list_trigger_rules(file.path(), "nope")
-            .expect("rules")
-            .is_empty());
+        assert!(
+            list_trigger_rules(file.path(), "nope")
+                .expect("rules")
+                .is_empty()
+        );
     }
 
     /// Key order is alphabetical because Go builds the body from a map, and the

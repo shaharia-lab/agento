@@ -46,8 +46,8 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::{
-    confluence_tools, server_name, start_confluence_mcp_server, validate_site_url,
-    CONFLUENCE_TOOL_NAMES, SERVICES,
+    CONFLUENCE_TOOL_NAMES, SERVICES, confluence_tools, server_name, start_confluence_mcp_server,
+    validate_site_url,
 };
 use crate::claude::ToolServer;
 use crate::native::gojson::GoList;

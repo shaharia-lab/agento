@@ -500,9 +500,11 @@ mod tests {
         let mut settings = default_config();
         settings.otlp_headers = parse_otlp_headers("z-last=2,a-first=1");
         let body = super::super::gojson::to_vec(&settings).expect("encode");
-        assert!(String::from_utf8(body)
-            .expect("utf8")
-            .contains(r#""otlp_headers":{"a-first":"1","z-last":"2"}"#));
+        assert!(
+            String::from_utf8(body)
+                .expect("utf8")
+                .contains(r#""otlp_headers":{"a-first":"1","z-last":"2"}"#)
+        );
     }
 
     #[test]

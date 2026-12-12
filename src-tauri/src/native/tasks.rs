@@ -38,7 +38,7 @@ use serde::{Deserialize, Serialize};
 
 use super::db;
 use super::gotime::GoTime;
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 
 /// How a task repeats. Mirrors `storage.ScheduleConfig`.
 ///
@@ -800,11 +800,7 @@ fn parse_query_int(query: &str, key: &str, default: i64) -> i64 {
 /// asks for nothing and receives a full page.
 fn page_limit(query: &str) -> i64 {
     let limit = parse_query_int(query, "limit", DEFAULT_LIMIT);
-    if limit <= 0 {
-        DEFAULT_LIMIT
-    } else {
-        limit
-    }
+    if limit <= 0 { DEFAULT_LIMIT } else { limit }
 }
 
 /// `offset` cannot go negative — the parser already refused, and the service
@@ -1250,9 +1246,11 @@ mod tests {
         assert!(get_task(file.path(), "nope").expect("get").is_none());
         assert!(get_task(file.path(), "bare").expect("get").is_some());
         assert!(get_job_history(file.path(), "nope").expect("get").is_none());
-        assert!(get_job_history(file.path(), "job-new")
-            .expect("get")
-            .is_some());
+        assert!(
+            get_job_history(file.path(), "job-new")
+                .expect("get")
+                .is_some()
+        );
     }
 
     /// The declaration order of `storage.ScheduledTask`, with every nullable
@@ -1387,7 +1385,9 @@ mod tests {
         ];
         assert_eq!(
             all.map(TriggeredBy::as_str),
-            ["schedule", "telegram", "slack", "webhook", "manual", "reply"]
+            [
+                "schedule", "telegram", "slack", "webhook", "manual", "reply"
+            ]
         );
     }
 
@@ -1644,9 +1644,11 @@ mod tests {
         let page = list_all_job_history(file.path(), 1, 1).expect("list");
         assert_eq!(page.len(), 1);
         assert_eq!(page[0].id, "job-old");
-        assert!(list_all_job_history(file.path(), 2, 99)
-            .expect("list")
-            .is_empty());
+        assert!(
+            list_all_job_history(file.path(), 2, 99)
+                .expect("list")
+                .is_empty()
+        );
     }
 
     /// Go does not check the task exists before listing its runs, so an unknown
@@ -1654,9 +1656,11 @@ mod tests {
     #[test]
     fn an_unknown_tasks_job_history_is_empty_rather_than_missing() {
         let file = fixture();
-        assert!(list_task_job_history(file.path(), "nope", 50)
-            .expect("list")
-            .is_empty());
+        assert!(
+            list_task_job_history(file.path(), "nope", 50)
+                .expect("list")
+                .is_empty()
+        );
         assert_eq!(
             list_task_job_history(file.path(), "full", 50)
                 .expect("list")
@@ -3167,11 +3171,13 @@ mod tests {
         let err =
             update_task(file.path(), &other.id, ONE_SLACK_DESTINATION.as_bytes()).unwrap_err();
         assert_eq!(err.status(), StatusCode::UNPROCESSABLE_ENTITY);
-        assert!(get_task(file.path(), &other.id)
-            .expect("get")
-            .expect("task")
-            .destinations
-            .is_empty());
+        assert!(
+            get_task(file.path(), &other.id)
+                .expect("get")
+                .expect("task")
+                .destinations
+                .is_empty()
+        );
     }
 
     #[test]
@@ -4974,7 +4980,7 @@ pub(crate) fn validate_task(task: &mut ScheduledTask) -> Result<(), WriteError> 
             return Err(WriteError::validation(
                 "schedule_type",
                 "must be run_immediately, one_off, interval, or cron",
-            ))
+            ));
         }
     }
 
@@ -4986,15 +4992,13 @@ pub(crate) fn validate_task(task: &mut ScheduledTask) -> Result<(), WriteError> 
             return Err(WriteError::validation(
                 "schedule_config.run_at",
                 "run_at is required for one_off schedules",
-            ))
+            ));
         }
-        "interval"
-            if cfg.every_minutes == 0 && cfg.every_hours == 0 && cfg.every_days == 0 =>
-        {
+        "interval" if cfg.every_minutes == 0 && cfg.every_hours == 0 && cfg.every_days == 0 => {
             return Err(WriteError::validation(
                 "schedule_config",
                 "at least one of every_minutes, every_hours, or every_days is required for interval schedules",
-            ))
+            ));
         }
         "cron" => {
             if cfg.expression.is_empty() {
@@ -5079,7 +5083,7 @@ fn validate_destinations(destinations: &mut [TaskDestination]) -> Result<(), Wri
                 return Err(WriteError::validation(
                     &field("when"),
                     "when must be success or always",
-                ))
+                ));
             }
         }
         // A sub-object for another type would be stored and never read.
@@ -5291,7 +5295,7 @@ fn check_destination_integrations(
                 return Err(WriteError::validation(
                     &field,
                     format!("integration_id is not a {label} integration"),
-                ))
+                ));
             }
             None => {
                 let already_stored = stored.iter().any(|d| {

@@ -41,16 +41,16 @@ use std::sync::{Arc, Mutex as StdMutex, RwLock};
 use serde::Serialize;
 use serde_json::value::RawValue;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use tokio::sync::{mpsc, oneshot, Mutex};
+use tokio::sync::{Mutex, mpsc, oneshot};
 
+use super::SDK_VERSION;
 use super::client::{Stream, StreamControl};
 use super::errors::{Error, Result};
-use super::hooks::{build_hooks_for_initialize, HookRegistry};
+use super::hooks::{HookRegistry, build_hooks_for_initialize};
 use super::init_types::decode_initialize_response;
-use super::messages::{error_event, message_type, parse_line, system_subtype, Event};
-use super::options::{thinking, Options};
+use super::messages::{Event, error_event, message_type, parse_line, system_subtype};
+use super::options::{Options, thinking};
 use super::permissions::{PermissionContext, PermissionResult, PermissionUpdate};
-use super::SDK_VERSION;
 
 /// Capacity of the event channel, matching Go's `make(chan Event, 32)`.
 const EVENT_CHANNEL_CAPACITY: usize = 32;
@@ -143,10 +143,10 @@ impl Shared {
         if self.shutdown_fired.swap(true, Ordering::SeqCst) {
             return;
         }
-        if let Ok(mut slot) = self.shutdown_tx.lock() {
-            if let Some(tx) = slot.take() {
-                let _ = tx.send(());
-            }
+        if let Ok(mut slot) = self.shutdown_tx.lock()
+            && let Some(tx) = slot.take()
+        {
+            let _ = tx.send(());
         }
     }
 
@@ -401,10 +401,10 @@ pub(crate) async fn spawn_and_stream(opts: Options, prompt: &str) -> Result<Stre
                 // The CLI advertises its protocol capabilities on system/init,
                 // not in the initialize control response, so they are captured
                 // here as the event flows past.
-                if let Some(system) = &event.system {
-                    if system.subtype == system_subtype::INIT {
-                        shared.set_capabilities(system.capabilities.clone());
-                    }
+                if let Some(system) = &event.system
+                    && system.subtype == system_subtype::INIT
+                {
+                    shared.set_capabilities(system.capabilities.clone());
                 }
 
                 let is_result = event.event_type == message_type::RESULT;
@@ -556,11 +556,12 @@ pub(crate) async fn spawn_and_stream(opts: Options, prompt: &str) -> Result<Stre
     // Only now is it safe to start a turn: MCP servers, agents and hooks
     // declared in the initialize message are configured. Session mode sends its
     // first message through `send` instead.
-    if !opts.session_mode && !prompt.is_empty() {
-        if let Err(e) = shared.write(&user_msg(prompt)).await {
-            shared.shutdown();
-            return Err(Error::wrap("user message", e));
-        }
+    if !opts.session_mode
+        && !prompt.is_empty()
+        && let Err(e) = shared.write(&user_msg(prompt)).await
+    {
+        shared.shutdown();
+        return Err(Error::wrap("user message", e));
     }
 
     Ok(Stream::new(
@@ -1646,7 +1647,7 @@ fn parse_etime(text: &str) -> Option<std::time::Duration> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::claude::options::{permission_mode, SystemPromptPreset};
+    use crate::claude::options::{SystemPromptPreset, permission_mode};
 
     /// A `Shared` with no subprocess behind it, for exercising response routing
     /// on its own. Mirrors Go's `pendingStream` helper.
@@ -1810,8 +1811,10 @@ mod tests {
 
     #[test]
     fn the_environment_strips_the_four_variables_it_owns() {
-        std::env::set_var("CLAUDECODE", "1");
-        std::env::set_var("CLAUDE_CODE_ENTRYPOINT", "cli");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("CLAUDECODE", "1") };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("CLAUDE_CODE_ENTRYPOINT", "cli") };
 
         let env = build_env(&Options::new());
         let keys: Vec<&str> = env.iter().map(|(k, _)| k.as_str()).collect();
@@ -1828,8 +1831,10 @@ mod tests {
             "the inherited entrypoint is replaced, not duplicated"
         );
 
-        std::env::remove_var("CLAUDECODE");
-        std::env::remove_var("CLAUDE_CODE_ENTRYPOINT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("CLAUDECODE") };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("CLAUDE_CODE_ENTRYPOINT") };
     }
 
     #[test]
@@ -1846,7 +1851,8 @@ mod tests {
 
     #[test]
     fn caller_supplied_variables_win_over_the_inherited_ones() {
-        std::env::set_var("AGENTO_SDK_ENV_PROBE", "inherited");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("AGENTO_SDK_ENV_PROBE", "inherited") };
         let env = build_env(&Options::new().with_env([("AGENTO_SDK_ENV_PROBE", "override")]));
         let values: Vec<&str> = env
             .iter()
@@ -1854,12 +1860,14 @@ mod tests {
             .map(|(_, v)| v.as_str())
             .collect();
         assert_eq!(values, vec!["override"], "the inherited value is stripped");
-        std::env::remove_var("AGENTO_SDK_ENV_PROBE");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("AGENTO_SDK_ENV_PROBE") };
     }
 
     #[test]
     fn a_working_directory_replaces_pwd() {
-        std::env::set_var("PWD", "/somewhere/else");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("PWD", "/somewhere/else") };
         let env = build_env(&Options::new().with_cwd("/project"));
         let pwd: Vec<&str> = env
             .iter()
@@ -1867,7 +1875,8 @@ mod tests {
             .map(|(_, v)| v.as_str())
             .collect();
         assert_eq!(pwd, vec!["/project"]);
-        std::env::remove_var("PWD");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("PWD") };
     }
 
     #[test]

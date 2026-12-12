@@ -7,8 +7,8 @@
 //! binary cannot reach it. Every async test therefore holds `api_base_lock`.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, AtomicU8, AtomicUsize};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU8, AtomicU64, AtomicUsize};
 use std::time::Instant;
 
 use super::super::client::{api_base_lock, set_api_base};

@@ -801,7 +801,9 @@ async fn stop_in_flight_runs() {
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         }
         if scheduler.has_runs_in_flight() {
-            log::warn!("app exit: a scheduled run's row is still being written; the startup reaper will finish it");
+            log::warn!(
+                "app exit: a scheduled run's row is still being written; the startup reaper will finish it"
+            );
         }
     };
     if tokio::time::timeout(bound, stop).await.is_err() {

@@ -41,7 +41,7 @@ use std::process::Command;
 use std::sync::Arc;
 
 use agento_lib::native::agents::{Agent, Capabilities};
-use agento_lib::native::chat::runner::{build_options, RunSpec, TurnSettings};
+use agento_lib::native::chat::runner::{RunSpec, TurnSettings, build_options};
 
 /// Skips rather than fails when the CLI is absent, as `claude_mcp_live.rs` does.
 fn have_claude_cli() -> bool {

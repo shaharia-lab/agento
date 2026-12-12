@@ -100,8 +100,8 @@ use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use serde::de::{DeserializeSeed, EnumAccess, MapAccess, SeqAccess, VariantAccess};
 use serde::Deserialize;
+use serde::de::{DeserializeSeed, EnumAccess, MapAccess, SeqAccess, VariantAccess};
 
 use crate::claude::options::{McpHttpServer, McpSseServer, McpStdioServer};
 use crate::native::gojson::GoMap;
@@ -140,10 +140,10 @@ const MAX_SUBSTITUTIONS: usize = 1000;
 /// before anyone could depend on it.
 pub fn path() -> Option<PathBuf> {
     for name in ["AGENTO_MCPS_FILE", "MCPS_FILE"] {
-        if let Ok(file) = std::env::var(name) {
-            if !file.is_empty() {
-                return Some(PathBuf::from(file));
-            }
+        if let Ok(file) = std::env::var(name)
+            && !file.is_empty()
+        {
+            return Some(PathBuf::from(file));
         }
     }
     crate::paths::data_dir().map(|dir| dir.join("mcps.yaml"))
@@ -544,7 +544,7 @@ fn convert(name: &str, entry: RawEntry) -> Result<serde_json::Value, String> {
             return Err(format!(
                 "MCP server {name:?}: unknown transport {other:?} \
                  (must be stdio, streamable_http, or sse)"
-            ))
+            ));
         }
     };
     value.map_err(|e| format!("MCP server {name:?}: encoding the server config: {e}"))
@@ -606,7 +606,7 @@ fn interpolate(value: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::paths::tests::{env_lock, EnvVar};
+    use crate::paths::tests::{EnvVar, env_lock};
 
     /// The three transports, at the bytes the CLI is handed.
     ///

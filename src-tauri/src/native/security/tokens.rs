@@ -654,21 +654,27 @@ mod tests {
         assert_eq!(revoked, vec![a1.clone()], "only the live token of task-a");
         assert!(!is_revoked(&a1), "the set waits for the caller's commit");
 
-        assert!(get(&conn, "a1")
-            .expect("get")
-            .expect("row")
-            .revoked_at
-            .is_some());
-        assert!(get(&conn, "a2")
-            .expect("get")
-            .expect("row")
-            .revoked_at
-            .is_none());
-        assert!(get(&conn, "r1")
-            .expect("get")
-            .expect("row")
-            .revoked_at
-            .is_none());
+        assert!(
+            get(&conn, "a1")
+                .expect("get")
+                .expect("row")
+                .revoked_at
+                .is_some()
+        );
+        assert!(
+            get(&conn, "a2")
+                .expect("get")
+                .expect("row")
+                .revoked_at
+                .is_none()
+        );
+        assert!(
+            get(&conn, "r1")
+                .expect("get")
+                .expect("row")
+                .revoked_at
+                .is_none()
+        );
         assert_eq!(
             get(&conn, "a3").expect("get").expect("row").revoked_at,
             first,
@@ -678,11 +684,13 @@ mod tests {
         assert!(!is_revoked(&a2) && !is_revoked(&read));
 
         assert!(revoke_for_task(&conn, "").expect("empty").is_empty());
-        assert!(get(&conn, "r1")
-            .expect("get")
-            .expect("row")
-            .revoked_at
-            .is_none());
+        assert!(
+            get(&conn, "r1")
+                .expect("get")
+                .expect("row")
+                .revoked_at
+                .is_none()
+        );
     }
 
     /// The throttle is what keeps a per-request column off the request path.

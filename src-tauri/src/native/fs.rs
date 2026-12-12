@@ -57,7 +57,7 @@ use axum::http::Method;
 use serde::{Deserialize, Serialize};
 
 use super::gopath;
-use super::writes::{decode_body, finish, WriteError};
+use super::writes::{WriteError, decode_body, finish};
 use crate::paths;
 
 /// One listed directory. Mirrors `api.fsEntry`.

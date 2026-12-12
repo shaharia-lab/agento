@@ -366,7 +366,7 @@ fn validate_slack(credentials: Option<&RawValue>) -> Result<(), WriteError> {
             return Err(WriteError::validation(
                 "credentials.auth_mode",
                 "auth_mode must be 'bot_token' or 'oauth'",
-            ))
+            ));
         }
     }
     // After the mode match, so a request naming no mode reports *that* rather
@@ -492,10 +492,10 @@ fn split_url(raw: &str) -> Result<(String, String), WriteError> {
         return Err(refuse());
     }
     // A `:` introduces a port, which Go requires to be digits.
-    if let Some((_, port)) = authority.split_once(':') {
-        if !port.chars().all(|c| c.is_ascii_digit()) {
-            return Err(refuse());
-        }
+    if let Some((_, port)) = authority.split_once(':')
+        && !port.chars().all(|c| c.is_ascii_digit())
+    {
+        return Err(refuse());
     }
     // The host returned is the **whole authority**, port included. Emptiness
     // is the only thing the callers test.
@@ -620,8 +620,10 @@ mod tests {
 
         // The mode is still reported first: a request naming no mode must not
         // report a field of a mode it never picked.
-        assert!(message("slack", r#"{"app_token":"nope"}"#)
-            .contains("auth_mode must be 'bot_token' or 'oauth'"));
+        assert!(
+            message("slack", r#"{"app_token":"nope"}"#)
+                .contains("auth_mode must be 'bot_token' or 'oauth'")
+        );
 
         // `app_token` is a field, never a mode.
         assert!(
@@ -654,19 +656,25 @@ mod tests {
     fn each_type_reports_its_own_first_missing_field() {
         assert!(message("google", r#"{"client_id":"a"}"#).contains("client_secret is required"));
         assert!(message("telegram", "{}").contains("bot_token is required"));
-        assert!(message("github", r#"{"auth_mode":"oauth"}"#)
-            .contains("only 'pat' auth mode is currently supported"));
-        assert!(message("github", r#"{"auth_mode":"pat"}"#)
-            .contains("personal_access_token is required"));
+        assert!(
+            message("github", r#"{"auth_mode":"oauth"}"#)
+                .contains("only 'pat' auth mode is currently supported")
+        );
+        assert!(
+            message("github", r#"{"auth_mode":"pat"}"#)
+                .contains("personal_access_token is required")
+        );
         assert!(message("slack", r#"{"auth_mode":"bot_token"}"#).contains("bot_token is required"));
         assert!(message("slack", r#"{"auth_mode":"oauth"}"#).contains("client_id is required"));
         assert!(message("slack", "{}").contains("auth_mode must be 'bot_token' or 'oauth'"));
         // An unknown type checks length only, never content.
         assert!(validate("madeup", Some(&raw(r#"{"anything":1}"#))).is_ok());
-        assert!(validate("madeup", None)
-            .expect_err("absent")
-            .message()
-            .contains("credentials are required"));
+        assert!(
+            validate("madeup", None)
+                .expect_err("absent")
+                .message()
+                .contains("credentials are required")
+        );
     }
 
     /// A JSON `null` in a string field is `""` to Go and a type error to serde.
@@ -679,24 +687,34 @@ mod tests {
     /// and has one message for every URL failure.
     #[test]
     fn the_two_atlassian_types_have_different_url_rules() {
-        assert!(message("confluence", r#"{"site_url":"http://x.net"}"#)
-            .contains(r#"site URL must use HTTPS (got "http")"#));
+        assert!(
+            message("confluence", r#"{"site_url":"http://x.net"}"#)
+                .contains(r#"site URL must use HTTPS (got "http")"#)
+        );
         // No scheme at all: Go reports an empty scheme, not a missing hostname.
-        assert!(message("confluence", r#"{"site_url":"x.atlassian.net"}"#)
-            .contains(r#"site URL must use HTTPS (got "")"#));
-        assert!(message("confluence", r#"{"site_url":"https:"}"#)
-            .contains("site URL must include a hostname"));
+        assert!(
+            message("confluence", r#"{"site_url":"x.atlassian.net"}"#)
+                .contains(r#"site URL must use HTTPS (got "")"#)
+        );
+        assert!(
+            message("confluence", r#"{"site_url":"https:"}"#)
+                .contains("site URL must include a hostname")
+        );
 
         // Jira accepts http.
-        assert!(validate(
-            "jira",
-            Some(&raw(
-                r#"{"site_url":"http://x.net","email":"e","api_token":"t"}"#
-            ))
-        )
-        .is_ok());
-        assert!(message("jira", r#"{"site_url":"ftp://x.net"}"#)
-            .contains("site_url must be a valid http or https URL"));
+        assert!(
+            validate(
+                "jira",
+                Some(&raw(
+                    r#"{"site_url":"http://x.net","email":"e","api_token":"t"}"#
+                ))
+            )
+            .is_ok()
+        );
+        assert!(
+            message("jira", r#"{"site_url":"ftp://x.net"}"#)
+                .contains("site_url must be a valid http or https URL")
+        );
     }
 
     /// Jira rewrites the stored blob; confluence stores what it was given.
@@ -887,20 +905,24 @@ mod tests {
     /// the host look empty.
     #[test]
     fn a_numeric_port_is_understood_and_not_refused() {
-        assert!(validate(
-            "jira",
-            Some(&raw(
-                r#"{"site_url":"http://x.net:8080/","email":"e","api_token":"t"}"#
-            ))
-        )
-        .is_ok());
-        assert!(validate(
-            "confluence",
-            Some(&raw(
-                r#"{"site_url":"https://x.net:8443","email":"e","api_token":"t"}"#
-            ))
-        )
-        .is_ok());
+        assert!(
+            validate(
+                "jira",
+                Some(&raw(
+                    r#"{"site_url":"http://x.net:8080/","email":"e","api_token":"t"}"#
+                ))
+            )
+            .is_ok()
+        );
+        assert!(
+            validate(
+                "confluence",
+                Some(&raw(
+                    r#"{"site_url":"https://x.net:8443","email":"e","api_token":"t"}"#
+                ))
+            )
+            .is_ok()
+        );
     }
 
     /// `encoding/json` uses the two-character escapes for `0x08`/`0x0c` and

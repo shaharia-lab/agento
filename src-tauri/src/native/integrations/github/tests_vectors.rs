@@ -40,7 +40,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::client::{api_base_lock, set_api_base};
-use super::{github_tools, server_name, start_github_mcp_server, GITHUB_TOOL_NAMES, SERVICES};
+use super::{GITHUB_TOOL_NAMES, SERVICES, github_tools, server_name, start_github_mcp_server};
 use crate::claude::ToolServer;
 use crate::native::gojson::GoList;
 use crate::native::integrations::ServiceConfig;

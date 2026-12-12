@@ -40,13 +40,13 @@ use std::path::Path;
 
 use axum::http::StatusCode;
 use chrono::{DateTime, Utc};
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 
 use super::{detail, query};
 use crate::native::gotime::{self, GoTime};
-use crate::native::writes::{decode_body, WriteError};
-use crate::native::{db, gojson, insights, search, security_scan, settings, Answer};
+use crate::native::writes::{WriteError, decode_body};
+use crate::native::{Answer, db, gojson, insights, search, security_scan, settings};
 
 /// How [`delete_pairs`] removes the pairs' search rows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

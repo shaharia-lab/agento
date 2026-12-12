@@ -38,11 +38,11 @@
 //!   fixed sentence; `create_poll` validates before it makes any request at all.
 
 use schemars::JsonSchema;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 
-use super::client::{clamp_limit, Client};
+use super::client::{Client, clamp_limit};
 use super::text_result;
 
 /// `json.Marshal(payload)`, which `callTelegram` does inside itself in Go.

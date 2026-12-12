@@ -97,10 +97,10 @@ fn app_manifest() {
 fn stamp_build_info() {
     for var in STAMP_VARS {
         println!("cargo:rerun-if-env-changed={var}");
-        if let Ok(value) = std::env::var(var) {
-            if !value.is_empty() {
-                println!("cargo:rustc-env={var}={value}");
-            }
+        if let Ok(value) = std::env::var(var)
+            && !value.is_empty()
+        {
+            println!("cargo:rustc-env={var}={value}");
         }
     }
 }

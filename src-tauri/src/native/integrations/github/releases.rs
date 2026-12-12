@@ -6,11 +6,11 @@
 
 use schemars::JsonSchema;
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
-use crate::native::gourl::{path_escape, Values};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
+use crate::native::gourl::{Values, path_escape};
 
 use super::body::Body;
-use super::client::{set_paging, Client};
+use super::client::{Client, set_paging};
 use super::text_result;
 
 /// `list_releases` and `list_tags` share their input shape: owner, repo and

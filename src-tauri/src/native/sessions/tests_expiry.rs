@@ -9,7 +9,7 @@
 //! Built on `migrate::apply` like `tests_search.rs`, so the column is migration
 //! 46's own rather than a second spelling of it.
 
-use rusqlite::{params, Connection};
+use rusqlite::{Connection, params};
 
 use super::page::{facets, list_page};
 use super::query::SessionQuery;

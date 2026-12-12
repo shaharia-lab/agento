@@ -32,7 +32,7 @@ use std::collections::BTreeMap;
 use chrono::{DateTime, Utc};
 
 use super::index;
-use super::transcript::{self, is_turn_start, parse_content_blocks, Event};
+use super::transcript::{self, Event, is_turn_start, parse_content_blocks};
 use crate::native::active_time::ActiveTimeTracker;
 use crate::native::pricing::{Cost, PricedUsage, Resolver};
 

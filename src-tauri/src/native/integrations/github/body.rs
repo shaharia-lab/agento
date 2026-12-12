@@ -145,7 +145,7 @@ pub fn parse_string_map(raw: &str) -> Result<Option<BTreeMap<String, String>>, S
             return Err(format!(
                 "json: cannot unmarshal {} into Go value of type map[string]string",
                 go_kind(&other)
-            ))
+            ));
         }
     };
 
@@ -159,7 +159,7 @@ pub fn parse_string_map(raw: &str) -> Result<Option<BTreeMap<String, String>>, S
                 return Err(format!(
                     "json: cannot unmarshal {} into Go value of type string",
                     go_kind(&other)
-                ))
+                ));
             }
         };
         out.insert(key, text);

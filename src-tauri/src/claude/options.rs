@@ -766,7 +766,7 @@ impl Options {
         // A macro rather than a closure: a closure capturing `args` mutably
         // would conflict with the bare `args.push` calls for valueless flags.
         macro_rules! push {
-            ($flag:expr, $value:expr) => {{
+            ($flag:expr_2021, $value:expr_2021) => {{
                 args.push($flag.to_string());
                 args.push($value);
             }};
@@ -858,10 +858,10 @@ impl Options {
             }
         }
 
-        if let Some(preset) = &self.tools_preset {
-            if let Ok(encoded) = serde_json::to_string(preset) {
-                push!("--tools", encoded);
-            }
+        if let Some(preset) = &self.tools_preset
+            && let Ok(encoded) = serde_json::to_string(preset)
+        {
+            push!("--tools", encoded);
         }
 
         // Settings takes precedence; when it is set --setting-sources is
@@ -926,19 +926,18 @@ impl Options {
     /// disabling the timeout, which would let a wedged CLI hang startup forever.
     /// The environment variable only ever *raises* the floor.
     pub(crate) fn init_timeout(&self) -> Duration {
-        if let Some(d) = self.init_timeout {
-            if !d.is_zero() {
-                return d;
-            }
+        if let Some(d) = self.init_timeout
+            && !d.is_zero()
+        {
+            return d;
         }
-        if let Ok(raw) = std::env::var("CLAUDE_CODE_STREAM_CLOSE_TIMEOUT") {
-            if let Ok(ms) = raw.parse::<u64>() {
-                if ms > 0 {
-                    let d = Duration::from_millis(ms);
-                    if d > DEFAULT_INIT_TIMEOUT {
-                        return d;
-                    }
-                }
+        if let Ok(raw) = std::env::var("CLAUDE_CODE_STREAM_CLOSE_TIMEOUT")
+            && let Ok(ms) = raw.parse::<u64>()
+            && ms > 0
+        {
+            let d = Duration::from_millis(ms);
+            if d > DEFAULT_INIT_TIMEOUT {
+                return d;
             }
         }
         DEFAULT_INIT_TIMEOUT

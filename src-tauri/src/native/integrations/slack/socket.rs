@@ -569,10 +569,10 @@ impl Worker {
         .await
         {
             Err(_) => {
-                return SessionOutcome::failed("opening the socket mode connection timed out")
+                return SessionOutcome::failed("opening the socket mode connection timed out");
             }
             Ok(Err(e)) => {
-                return SessionOutcome::failed(format!("opening the socket mode connection: {e}"))
+                return SessionOutcome::failed(format!("opening the socket mode connection: {e}"));
             }
             Ok(Ok((socket, _))) => socket,
         };
@@ -608,7 +608,7 @@ impl Worker {
                     return SessionEnd::Failed(format!(
                         "no traffic from slack for {:?}",
                         self.options.idle_timeout
-                    ))
+                    ));
                 }
                 // **The stream ending without a close frame is a failure, not a
                 // polite reconnect.** It is what a dropped TCP connection looks
@@ -619,7 +619,7 @@ impl Worker {
                 Ok(None) => {
                     return SessionEnd::Failed(
                         "the connection closed without a disconnect".to_string(),
-                    )
+                    );
                 }
                 Ok(Some(Err(e))) => return SessionEnd::Failed(format!("reading the socket: {e}")),
                 Ok(Some(Ok(frame))) => frame,
@@ -630,7 +630,7 @@ impl Worker {
                 // Slack sends no binary frames; one is not a reason to drop the
                 // connection, only to say nothing was understood.
                 Message::Ping(_) | Message::Pong(_) | Message::Frame(_) | Message::Binary(_) => {
-                    continue
+                    continue;
                 }
                 // **A close frame with no `disconnect` before it is a
                 // failure.** Slack's own reconnect sends `disconnect` first and
@@ -640,7 +640,7 @@ impl Worker {
                 // and immediately closes in a one-second loop that never
                 // escalates to `error`. Same reasoning as the `Ok(None)` arm.
                 Message::Close(_) => {
-                    return SessionEnd::Failed("slack closed the connection".to_string())
+                    return SessionEnd::Failed("slack closed the connection".to_string());
                 }
             };
 
@@ -655,10 +655,10 @@ impl Worker {
             // **The ack comes first, before the claim and before the handler.**
             // Slack redelivers anything unacknowledged within seconds, and the
             // handler starts an agent run — orders of magnitude longer.
-            if let Some(envelope_id) = envelope.envelope_id.as_deref() {
-                if let Err(e) = socket.send(Message::text(ack_frame(envelope_id))).await {
-                    return SessionEnd::Failed(format!("acknowledging an envelope: {e}"));
-                }
+            if let Some(envelope_id) = envelope.envelope_id.as_deref()
+                && let Err(e) = socket.send(Message::text(ack_frame(envelope_id))).await
+            {
+                return SessionEnd::Failed(format!("acknowledging an envelope: {e}"));
             }
 
             if envelope.kind == "disconnect" {

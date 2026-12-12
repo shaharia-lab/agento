@@ -225,7 +225,8 @@ async fn a_scheduled_run_records_a_successful_job_and_persists_its_chat() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
@@ -308,9 +309,11 @@ async fn a_task_with_no_working_directory_runs_in_the_settings_default() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     // The stored rung is the subject; a developer's own export would win.
-    std::env::remove_var("AGENTO_WORKING_DIR");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_WORKING_DIR") };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
@@ -365,7 +368,8 @@ async fn a_manual_run_fires_a_paused_task_at_its_limit_and_moves_no_counter() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
 
@@ -457,11 +461,14 @@ async fn a_task_with_no_agent_runs_on_the_default_model_with_every_built_in_tool
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     // The stored model is the subject; either export beats it in
     // `settings::resolve`.
-    std::env::remove_var("AGENTO_DEFAULT_MODEL");
-    std::env::remove_var("ANTHROPIC_DEFAULT_SONNET_MODEL");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("AGENTO_DEFAULT_MODEL") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("ANTHROPIC_DEFAULT_SONNET_MODEL") };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     let guard = scheduler
@@ -566,7 +573,8 @@ async fn a_manual_run_whose_task_was_deleted_while_it_queued_does_not_run() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     let task = agento_lib::native::tasks::get_task(&db, &task_id)
@@ -620,7 +628,8 @@ async fn an_error_result_is_a_failed_job_with_gos_wording() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
@@ -727,10 +736,12 @@ async fn a_scheduled_run_takes_the_tasks_mode_over_its_agents() {
         let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
         let _env = env_lock().lock().await;
-        std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
         let scheduler = agento_lib::native::schedule::runtime::detached(&db);
         agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
-        std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("AGENTO_CLAUDE_EXECUTABLE") };
 
         let (status, error, ..) = job_rows(&db).remove(0);
         assert_eq!(status, "success", "error was {error:?}");
@@ -819,7 +830,8 @@ async fn a_run_that_outlives_its_timeout_is_recorded_as_a_deadline() {
     let cli = fake_cli(dir.path(), "        pass");
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
@@ -860,8 +872,8 @@ async fn a_run_that_outlives_its_timeout_is_recorded_as_a_deadline() {
 /// 1,547 ms — the whole hold — and the ticker advances 5 times instead of ~150.
 #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
 async fn a_contended_write_lock_does_not_stall_the_runtime() {
-    use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{Duration, Instant};
 
     if python3().is_none() {
@@ -878,7 +890,8 @@ async fn a_contended_write_lock_does_not_stall_the_runtime() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     /// How long the lock is held. Long enough that a parked worker is
     /// unmistakable, short enough to stay well inside the 5s `busy_timeout` so
@@ -1002,7 +1015,8 @@ async fn a_run_whose_init_drops_the_tools_still_succeeds_and_records_it() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
@@ -1068,7 +1082,8 @@ async fn a_run_records_the_pid_of_a_process_group_leader_before_its_output_is_re
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
@@ -1361,7 +1376,8 @@ async fn a_task_whose_stale_run_was_reaped_fires_normally_afterwards() {
         r#"        raw('{"type":"result","subtype":"success","is_error":false,"result":"done","session_id":"sdk-reaped","usage":{"input_tokens":1,"output_tokens":1}}')"#,
     );
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
 
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     let pass = std::sync::Arc::clone(&scheduler);
@@ -1455,7 +1471,8 @@ async fn a_run_delivers_its_unsaved_answer_the_same_way_timed_or_manual() {
         let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
         let _env = env_lock().lock().await;
-        std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
         let scheduler = agento_lib::native::schedule::runtime::detached(&db);
         if manual {
             let guard = scheduler.try_mark_running(&task_id).expect("free");
@@ -1510,7 +1527,8 @@ async fn a_failed_delivery_leaves_the_runs_status_alone() {
     let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
 
@@ -1551,7 +1569,8 @@ async fn a_hanging_destination_does_not_hold_the_run_or_its_permit() {
     let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     let permits = scheduler.semaphore().available_permits();
 
@@ -1617,7 +1636,8 @@ async fn a_task_with_no_destinations_records_no_deliveries() {
     let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
@@ -1658,7 +1678,8 @@ async fn an_event_run_hands_the_cli_a_delimited_payload_and_delivers_to_its_orig
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     let origin = agento_lib::native::schedule::delivery::ReplyTarget::Slack {
         integration_id: "slack-1".into(),
@@ -1762,7 +1783,8 @@ async fn an_event_run_that_outlives_its_timeout_is_one_failed_row() {
     let cli = fake_cli(dir.path(), "        pass");
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     let event = agento_lib::native::schedule::executor::EventInput::new(
         agento_lib::native::tasks::TriggeredBy::Telegram,
@@ -1810,7 +1832,8 @@ async fn a_continuation_resumes_the_runs_chat_as_a_linked_row() {
     let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
     let first = only_job_id(&db);
@@ -1921,7 +1944,8 @@ async fn a_builtin_digest_runs_without_spawning_the_cli() {
         let cli = fake_cli(dir.path(), ANSWERING_CLI);
 
         let _env = env_lock().lock().await;
-        std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
         let scheduler = agento_lib::native::schedule::runtime::detached(&db);
         if manual {
             let guard = scheduler.try_mark_running(&task_id).expect("free");
@@ -2001,7 +2025,8 @@ async fn a_digest_with_narrative_spawns_once_with_the_digest_as_data() {
     );
 
     let _env = env_lock().lock().await;
-    std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli);
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("AGENTO_CLAUDE_EXECUTABLE", &cli) };
     let scheduler = agento_lib::native::schedule::runtime::detached(&db);
     agento_lib::native::schedule::executor::execute_task(&scheduler, &task_id).await;
 

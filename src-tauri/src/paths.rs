@@ -117,7 +117,8 @@ pub(crate) mod tests {
                 name,
                 previous: std::env::var_os(name),
             };
-            std::env::set_var(name, value);
+            // FIXME: Audit that the environment access only happens in single-threaded code.
+            unsafe { std::env::set_var(name, value) };
             guard
         }
 
@@ -127,7 +128,8 @@ pub(crate) mod tests {
                 name,
                 previous: std::env::var_os(name),
             };
-            std::env::remove_var(name);
+            // FIXME: Audit that the environment access only happens in single-threaded code.
+            unsafe { std::env::remove_var(name) };
             guard
         }
     }
@@ -135,8 +137,10 @@ pub(crate) mod tests {
     impl Drop for EnvVar {
         fn drop(&mut self) {
             match self.previous.take() {
-                Some(value) => std::env::set_var(self.name, value),
-                None => std::env::remove_var(self.name),
+                // FIXME: Audit that the environment access only happens in single-threaded code.
+                Some(value) => unsafe { std::env::set_var(self.name, value) },
+                // FIXME: Audit that the environment access only happens in single-threaded code.
+                None => unsafe { std::env::remove_var(self.name) },
             }
         }
     }

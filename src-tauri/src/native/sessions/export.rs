@@ -512,10 +512,10 @@ impl<'a> Doc<'a> {
             let kind = kind_of(t);
             // Recorded whether or not calls are exported, so results can
             // still be named when only they are.
-            if kind == Some(Kind::ToolCall) {
-                if let (Some(id), Some(name)) = (&b.id, &b.name) {
-                    self.tools.insert(id.clone(), name.clone());
-                }
+            if kind == Some(Kind::ToolCall)
+                && let (Some(id), Some(name)) = (&b.id, &b.name)
+            {
+                self.tools.insert(id.clone(), name.clone());
             }
             if !self.opts.allows(kind) {
                 continue;
@@ -1206,9 +1206,10 @@ mod tests {
         );
         assert!(b.body.contains("[Tool: Bash]\n{\n  \"z\": 1.50,"));
         assert!(b.body.contains("[Result: Bash]\na.txt\nb.txt\n"));
-        assert!(b
-            .body
-            .contains("[Attachment: out-attachments/attachment-001.png]"));
+        assert!(
+            b.body
+                .contains("[Attachment: out-attachments/attachment-001.png]")
+        );
         assert!(!b.body.contains("##") && !b.body.contains("```"));
         assert_eq!(b.attachments.len(), 1);
     }

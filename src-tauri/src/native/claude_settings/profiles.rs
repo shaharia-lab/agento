@@ -68,14 +68,14 @@
 
 use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
-use serde_json::value::RawValue;
 use serde_json::Value;
+use serde_json::value::RawValue;
 
 use super::super::writes::WriteError;
-use super::super::{gojson, gopath, Answer};
+use super::super::{Answer, gojson, gopath};
 use super::{
-    decode_request, go_any, go_json_valid, marshal_indent, mkdir_all, raw_field,
-    settings_json_path, Decoded,
+    Decoded, decode_request, go_any, go_json_valid, marshal_indent, mkdir_all, raw_field,
+    settings_json_path,
 };
 
 // ─── The index ────────────────────────────────────────────────────────────────
@@ -435,7 +435,7 @@ pub fn create(dir: &str, body: &[u8]) -> Result<Answer, WriteError> {
     let req: CreateRequest = match decode_request(body) {
         Ok(req) => req,
         Err(WriteError::InvalidBody) => {
-            return Err(WriteError::BadRequest("name is required".to_string()))
+            return Err(WriteError::BadRequest("name is required".to_string()));
         }
         Err(other) => return Err(other),
     };
@@ -532,20 +532,21 @@ pub fn update(dir: &str, id: &str, body: &[u8]) -> Result<Answer, WriteError> {
                     return Err(WriteError::validation(
                         "settings",
                         "settings could not be parsed",
-                    ))
+                    ));
                 }
                 // Past serde's 128-level limit: the same 422, with the reason.
                 Decoded::Undecidable(reason) => {
-                    return Err(WriteError::validation("settings", reason))
+                    return Err(WriteError::validation("settings", reason));
                 }
             }
         }
     };
 
-    if let Some(new_name) = req.name.as_deref() {
-        if !new_name.is_empty() && new_name != profiles[idx].name {
-            rename(&mut profiles, idx, id, new_name, dir)?;
-        }
+    if let Some(new_name) = req.name.as_deref()
+        && !new_name.is_empty()
+        && new_name != profiles[idx].name
+    {
+        rename(&mut profiles, idx, id, new_name, dir)?;
     }
 
     match settings {
@@ -555,7 +556,7 @@ pub fn update(dir: &str, id: &str, body: &[u8]) -> Result<Answer, WriteError> {
             return Err(WriteError::validation(
                 "settings",
                 "failed to parse settings JSON",
-            ))
+            ));
         }
         Some(Ok(value)) => {
             let out = marshal_indent(&value).map_err(WriteError::Fallback)?;

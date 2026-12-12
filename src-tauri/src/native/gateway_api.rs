@@ -1683,9 +1683,11 @@ mod tests {
         // `bedrock` is refused because this build compiles no adapter for it —
         // its AWS SDK needs a Rust newer than this crate's floor — so storing
         // one would produce a gateway that cannot start.
-        assert!(config::load_provider_summaries(file.path())
-            .expect("providers")
-            .is_empty());
+        assert!(
+            config::load_provider_summaries(file.path())
+                .expect("providers")
+                .is_empty()
+        );
     }
 
     /// A JSON array body is refused by `writes::decode_body`, on every write.
@@ -1765,9 +1767,11 @@ mod tests {
         )
         .expect("answered");
         assert_eq!(answer.status, StatusCode::UNPROCESSABLE_ENTITY);
-        assert!(config::load_aliases(file.path())
-            .expect("aliases")
-            .is_empty());
+        assert!(
+            config::load_aliases(file.path())
+                .expect("aliases")
+                .is_empty()
+        );
     }
 
     #[test]
@@ -1800,9 +1804,11 @@ mod tests {
         )
         .expect("answered");
         assert_eq!(answer.status, StatusCode::NOT_FOUND);
-        assert!(config::load_aliases(file.path())
-            .expect("aliases")
-            .is_empty());
+        assert!(
+            config::load_aliases(file.path())
+                .expect("aliases")
+                .is_empty()
+        );
 
         let answer = call(
             &ctx,

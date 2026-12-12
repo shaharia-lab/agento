@@ -398,14 +398,18 @@ mod tests {
             all[0].sql.starts_with('\n'),
             "migration 1 keeps its leading newline"
         );
-        assert!(all[0]
-            .sql
-            .contains("model           TEXT NOT NULL DEFAULT 'claude-sonnet-4-6'"));
+        assert!(
+            all[0]
+                .sql
+                .contains("model           TEXT NOT NULL DEFAULT 'claude-sonnet-4-6'")
+        );
         // Migration 24's RENAME is the one that makes physical column order
         // differ from declaration order in session_insights.
-        assert!(all[23]
-            .sql
-            .contains("RENAME COLUMN thinking_time_ms TO claude_working_time_ms"));
+        assert!(
+            all[23]
+                .sql
+                .contains("RENAME COLUMN thinking_time_ms TO claude_working_time_ms")
+        );
         // Only 9, 26, 27, 28 and 29 use IF NOT EXISTS; migration 2 must not have
         // acquired one, or a half-applied database would look migrated.
         assert!(!all[1].sql.contains("IF NOT EXISTS"));
@@ -709,12 +713,11 @@ mod tests {
                     "SELECT id FROM {table} WHERE continue_on_reply = 1 ORDER BY id"
                 ))
                 .expect("prepare");
-            let ids = stmt
-                .query_map([], |row| row.get(0))
+
+            stmt.query_map([], |row| row.get(0))
                 .expect("query")
                 .collect::<Result<Vec<String>, _>>()
-                .expect("rows");
-            ids
+                .expect("rows")
         };
         assert_eq!(flagged("trigger_rules"), ["rule-off", "rule-on"]);
         assert_eq!(flagged("scheduled_tasks"), ["mixed", "slack"]);

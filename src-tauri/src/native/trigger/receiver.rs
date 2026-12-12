@@ -30,7 +30,7 @@ use rusqlite::OptionalExtension;
 use serde::Deserialize;
 
 use crate::native::db;
-use crate::native::gojson::{null_is_zero_value, GoStruct};
+use crate::native::gojson::{GoStruct, null_is_zero_value};
 
 /// `trigger.TelegramUpdate`.
 ///

@@ -47,8 +47,8 @@ use std::path::{Path, PathBuf};
 use crate::native::db;
 use crate::native::gotime::GoTime;
 use crate::native::tasks::{
-    self, EmailDestination, JobDelivery, SlackDestination, TaskDestination, TelegramDestination,
-    DELIVERY_FAILED, DELIVERY_PENDING, DELIVERY_SENT, DELIVERY_SKIPPED,
+    self, DELIVERY_FAILED, DELIVERY_PENDING, DELIVERY_SENT, DELIVERY_SKIPPED, EmailDestination,
+    JobDelivery, SlackDestination, TaskDestination, TelegramDestination,
 };
 
 /// Everything a destination may say about one run, owned, because it outlives
@@ -399,7 +399,7 @@ async fn deliver_reply(db_path: &Path, report: &DeliveryReport) -> Outcome {
                 Some(Ok(token)) => token,
                 Some(Err(reason)) => return Outcome::Skipped(reason.to_string()),
                 None => {
-                    return Outcome::Failed("could not read the Telegram integration".to_string())
+                    return Outcome::Failed("could not read the Telegram integration".to_string());
                 }
             };
             match telegram_api::send_reply(&token, *chat_id, *message_id, text).await {

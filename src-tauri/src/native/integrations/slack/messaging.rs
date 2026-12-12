@@ -25,12 +25,12 @@
 //!   in the code enforces it, because Slack does.
 
 use schemars::JsonSchema;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 use crate::native::gourl::Values;
 
-use super::client::{clamp, Client};
+use super::client::{Client, clamp};
 use super::text_result;
 
 /// `json.Marshal(payload)` for the two JSON-body tools.

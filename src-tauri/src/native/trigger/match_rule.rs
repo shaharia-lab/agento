@@ -142,10 +142,10 @@ fn decode_rune(bytes: &[u8]) -> Option<(char, usize)> {
     // Longest valid prefix is at most 4 bytes.
     let upto = bytes.len().min(4);
     for width in 1..=upto {
-        if let Ok(s) = std::str::from_utf8(&bytes[..width]) {
-            if let Some(c) = s.chars().next() {
-                return Some((c, width));
-            }
+        if let Ok(s) = std::str::from_utf8(&bytes[..width])
+            && let Some(c) = s.chars().next()
+        {
+            return Some((c, width));
         }
     }
     Some((char::REPLACEMENT_CHARACTER, 1))
@@ -186,10 +186,10 @@ fn simple_fold_eq(a: char, b: char) -> bool {
         }
     };
     let lower = |c: char| one(c, char::to_lowercase);
-    if let (Some(x), Some(y)) = (lower(a), lower(b)) {
-        if x == y {
-            return true;
-        }
+    if let (Some(x), Some(y)) = (lower(a), lower(b))
+        && x == y
+    {
+        return true;
     }
     // **The uppercase direction is not redundant.** Sigma's orbit is
     // `σ → ς → Σ`, so the two lowercase forms map to themselves and only agree

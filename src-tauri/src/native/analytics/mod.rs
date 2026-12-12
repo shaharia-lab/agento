@@ -48,7 +48,7 @@ use self::report::AnalyticsReport;
 use crate::native::pricing::Resolver;
 use crate::native::sessions::corpus;
 use crate::native::settings::DataSettings;
-use crate::native::{db, gojson, settings, Answer, Ctx, Endpoint, Request};
+use crate::native::{Answer, Ctx, Endpoint, Request, db, gojson, settings};
 
 /// This module's entry in `native::ENDPOINTS`.
 pub const ENDPOINT: Endpoint = Endpoint {

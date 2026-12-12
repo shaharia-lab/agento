@@ -61,7 +61,7 @@ pub mod tokens;
 use axum::http::{Method, StatusCode};
 
 use super::writes::{self, WriteError};
-use super::{gojson, gotime, Answer};
+use super::{Answer, gojson, gotime};
 use token::{Denied, Scope, Verified};
 
 /// The path JWKS is served at.
@@ -224,10 +224,10 @@ pub fn verify_request(presented: &str, method: &Method, path: &str) -> Result<Ve
     // Off the request path by construction — `touch` spawns and returns. The
     // only signal that a leaked token is being used, and the reason it is worth
     // a write at all.
-    if verified.subject != token::WEBVIEW_SUBJECT {
-        if let Some(db) = crate::paths::database_path() {
-            tokens::touch(&db, &verified.jti);
-        }
+    if verified.subject != token::WEBVIEW_SUBJECT
+        && let Some(db) = crate::paths::database_path()
+    {
+        tokens::touch(&db, &verified.jti);
     }
 
     Ok(verified)
@@ -543,7 +543,7 @@ fn create_token(db_path: &std::path::Path, body: &[u8]) -> Result<Answer, WriteE
             return Err(WriteError::validation(
                 "expires_in_days",
                 format!("expires_in_days must be between 1 and {MAX_TOKEN_DAYS}"),
-            ))
+            ));
         }
         d => d,
     };
@@ -1097,14 +1097,16 @@ mod tests {
         let minted = token::mint(&keypair, "s", Scope::Write, 600).expect("mint");
         let revoked = minted.jti.clone();
 
-        assert!(verify_with(
-            &minted.token,
-            &Method::GET,
-            "/api/agents",
-            Some(&keypair),
-            &|_| false
-        )
-        .is_ok());
+        assert!(
+            verify_with(
+                &minted.token,
+                &Method::GET,
+                "/api/agents",
+                Some(&keypair),
+                &|_| false
+            )
+            .is_ok()
+        );
         assert_eq!(
             verify_with(
                 &minted.token,

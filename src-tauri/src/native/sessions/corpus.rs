@@ -29,7 +29,7 @@ use std::collections::BTreeMap;
 use rusqlite::Connection;
 
 use super::summary::{
-    display_model, scan, SessionCost, SessionSummary, TokenUsage, SUMMARY_COLUMNS, SUMMARY_SOURCE,
+    SUMMARY_COLUMNS, SUMMARY_SOURCE, SessionCost, SessionSummary, TokenUsage, display_model, scan,
 };
 use crate::native::settings::DataSettings;
 

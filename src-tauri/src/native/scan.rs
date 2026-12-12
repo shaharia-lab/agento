@@ -41,8 +41,8 @@ use std::sync::{Mutex, OnceLock};
 use axum::http::{Method, StatusCode};
 use serde::Serialize;
 
-use super::scanner::{apply, diff, staleness, store, walk, CURRENT_SCANNER_VERSION};
-use super::writes::{finish, WriteError};
+use super::scanner::{CURRENT_SCANNER_VERSION, apply, diff, staleness, store, walk};
+use super::writes::{WriteError, finish};
 
 /// This module's entry in `native::ENDPOINTS`.
 pub const ENDPOINT: super::Endpoint = super::Endpoint {

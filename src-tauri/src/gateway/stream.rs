@@ -29,7 +29,7 @@
 use std::convert::Infallible;
 
 use axum::body::Bytes;
-use ferrox_providers::error::{anthropic_error_body, openai_error_body, ProxyError};
+use ferrox_providers::error::{ProxyError, anthropic_error_body, openai_error_body};
 use ferrox_providers::providers::ProviderStream;
 use ferrox_providers::sse::SseFrame;
 use ferrox_providers::types::ChatCompletionChunk;

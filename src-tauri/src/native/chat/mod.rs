@@ -28,7 +28,7 @@ pub mod sse;
 pub mod turn;
 
 use axum::body::Body;
-use axum::http::{header, Method, Response, StatusCode};
+use axum::http::{Method, Response, StatusCode, header};
 use serde::{Deserialize, Serialize};
 
 use crate::native::{BoxFuture, StreamEndpoint, StreamRequest};
@@ -116,7 +116,7 @@ fn decode_content(body: &[u8]) -> Result<String, Box<Response<Body>>> {
             return Err(Box::new(error_json(
                 StatusCode::BAD_REQUEST,
                 "invalid JSON body",
-            )))
+            )));
         }
     };
     if req.content.is_empty() {

@@ -1019,9 +1019,11 @@ mod tests {
             project: "/home/u/p".into(),
         };
         let encoded = c.encode();
-        assert!(Cursor::decode(&encoded, Sort::Cost)
-            .expect("decode")
-            .is_some());
+        assert!(
+            Cursor::decode(&encoded, Sort::Cost)
+                .expect("decode")
+                .is_some()
+        );
         let err = Cursor::decode(&encoded, Sort::Recent).expect_err("mismatch");
         assert_eq!(err, ERR_CURSOR_MISMATCH);
     }

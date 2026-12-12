@@ -35,7 +35,7 @@ use rmcp::ServerHandler;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{jira_tools, server_name, start_jira_mcp_server, JIRA_TOOL_NAMES, SERVICES};
+use super::{JIRA_TOOL_NAMES, SERVICES, jira_tools, server_name, start_jira_mcp_server};
 use crate::claude::ToolServer;
 use crate::native::gojson::GoList;
 use crate::native::integrations::ServiceConfig;

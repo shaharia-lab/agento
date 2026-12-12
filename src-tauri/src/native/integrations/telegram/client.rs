@@ -345,10 +345,12 @@ mod tests {
 
         // 3. An array is not a struct — without `GoStruct` this decodes
         //    positionally to `ok: true` and becomes a success.
-        assert!(reply(200, "[true]")
-            .await
-            .expect_err("an array is a parse failure")
-            .starts_with("parsing response: "));
+        assert!(
+            reply(200, "[true]")
+                .await
+                .expect_err("an array is a parse failure")
+                .starts_with("parsing response: ")
+        );
 
         set_api_base(None);
     }

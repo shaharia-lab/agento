@@ -25,7 +25,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use agento_lib::native::agents::{Agent, Capabilities};
-use agento_lib::native::chat::runner::{build_options, RunSpec, TurnSettings};
+use agento_lib::native::chat::runner::{RunSpec, TurnSettings, build_options};
 
 /// launchd's environment for a Finder, Dock or Spotlight launch.
 const LAUNCHD_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";

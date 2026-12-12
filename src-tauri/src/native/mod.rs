@@ -65,7 +65,7 @@ pub mod version;
 pub mod writes;
 
 use axum::body::Body;
-use axum::http::{header, Method, Response, StatusCode};
+use axum::http::{Method, Response, StatusCode, header};
 
 use crate::paths;
 
@@ -471,9 +471,11 @@ mod tests {
         assert!(claims_stream(&Method::POST, "/api/chats/abc-123/messages"));
         // …and only the streaming one: the buffered registry must not also
         // claim them, or a chat turn would be answered with a `Vec<u8>`.
-        assert!(!ENDPOINTS
-            .iter()
-            .any(|e| (e.claims)(&Method::POST, "/api/chats/abc-123/messages")));
+        assert!(
+            !ENDPOINTS
+                .iter()
+                .any(|e| (e.claims)(&Method::POST, "/api/chats/abc-123/messages"))
+        );
         assert!(!claims(&Method::GET, "/api/chats/abc-123/messages"));
         assert!(!claims(&Method::GET, "/api/chats/abc-123/stop"));
         assert!(!claims(&Method::GET, "/api/chats/"));
@@ -972,15 +974,17 @@ mod tests {
 
     #[test]
     fn an_unclaimed_request_is_an_error_the_proxy_renders_as_a_500() {
-        assert!(serve(&Request {
-            method: &Method::GET,
-            path: "/api/nothing-here",
-            query: "",
-            content_type: "",
-            secret_token: "",
-            body: &[],
-        })
-        .is_err());
+        assert!(
+            serve(&Request {
+                method: &Method::GET,
+                path: "/api/nothing-here",
+                query: "",
+                content_type: "",
+                secret_token: "",
+                body: &[],
+            })
+            .is_err()
+        );
     }
 
     /// Go's deletes call `w.WriteHeader(204)` directly rather than going

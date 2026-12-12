@@ -125,9 +125,11 @@ mod tests {
             ..run()
         });
         assert_eq!(failed.subject, "Agento Notification - Daily report: Failed");
-        assert!(failed
-            .body
-            .starts_with("Task: Daily report\nStatus: Failed\n"));
+        assert!(
+            failed
+                .body
+                .starts_with("Task: Daily report\nStatus: Failed\n")
+        );
     }
 
     #[test]

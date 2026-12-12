@@ -22,8 +22,8 @@ use rusqlite::Connection;
 
 use super::page::{facets, list_page};
 use super::query::{
-    build_filter, SessionQuery, Sort, SQL_ACTIVE_DURATION_MS, SQL_COST_USD, SQL_INPUT_TOKENS,
-    SQL_MESSAGE_COUNT, SQL_OUTPUT_TOKENS, SQL_TOKENS,
+    SQL_ACTIVE_DURATION_MS, SQL_COST_USD, SQL_INPUT_TOKENS, SQL_MESSAGE_COUNT, SQL_OUTPUT_TOKENS,
+    SQL_TOKENS, SessionQuery, Sort, build_filter,
 };
 use super::summary::SUMMARY_SOURCE;
 use crate::native::gojson;
@@ -641,10 +641,12 @@ fn a_search_still_matches_metadata_with_no_index_table() {
     // A multi-word query is still the old substring match: nothing here can
     // answer word-order-independently, and it must not error trying.
     let words = SessionQuery::parse("q=alpha+wanted").expect("parse");
-    assert!(list_page(&conn, &no_settings(), &words)
-        .expect("page")
-        .items
-        .is_empty());
+    assert!(
+        list_page(&conn, &no_settings(), &words)
+            .expect("page")
+            .items
+            .is_empty()
+    );
 }
 
 #[test]

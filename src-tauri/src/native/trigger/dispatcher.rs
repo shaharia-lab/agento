@@ -64,7 +64,7 @@ use std::sync::Arc;
 
 use tokio::sync::Semaphore;
 
-use super::match_rule::{match_rule, sender_allowed, RuleFilters};
+use super::match_rule::{RuleFilters, match_rule, sender_allowed};
 use super::receiver::{TelegramMsg, TelegramUpdate};
 use crate::native::agent_run::{self, Runner as _};
 use crate::native::agents::Agent;
@@ -842,10 +842,10 @@ fn save_messages(db_path: &Path, chat_session_id: &str, prompt: &str, answer: &s
     if let Err(e) = append_message(&conn, chat_session_id, "user", prompt) {
         log::warn!("failed to store user message: {e}");
     }
-    if !answer.is_empty() {
-        if let Err(e) = append_message(&conn, chat_session_id, "assistant", answer) {
-            log::warn!("failed to store assistant message: {e}");
-        }
+    if !answer.is_empty()
+        && let Err(e) = append_message(&conn, chat_session_id, "assistant", answer)
+    {
+        log::warn!("failed to store assistant message: {e}");
     }
 }
 
@@ -1131,8 +1131,8 @@ mod tests {
     #[tokio::test]
     async fn a_redelivered_unknown_chat_is_counted_once_and_sends_nothing() {
         use crate::native::integrations::telegram::client::{api_base_lock, set_api_base};
-        use std::sync::atomic::{AtomicUsize, Ordering};
         use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
 
         let _guard = api_base_lock().await;
         let calls = Arc::new(AtomicUsize::new(0));

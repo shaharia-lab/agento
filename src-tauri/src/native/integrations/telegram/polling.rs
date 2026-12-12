@@ -48,8 +48,8 @@
 //!   cause, and nothing holding it derives `Debug`.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
@@ -60,8 +60,8 @@ use crate::claude::CancellationToken;
 use crate::native::db;
 use crate::native::gojson::GoStruct;
 use crate::native::integrations::slack::socket::{
-    backoff_for, jitter_ratio, status_writer, StatusMsg, NOT_ACCEPTED, STATUS_CONNECTED,
-    STATUS_CONNECTING, STATUS_ERROR, STATUS_RECONNECTING,
+    NOT_ACCEPTED, STATUS_CONNECTED, STATUS_CONNECTING, STATUS_ERROR, STATUS_RECONNECTING,
+    StatusMsg, backoff_for, jitter_ratio, status_writer,
 };
 use crate::native::trigger::receiver::TelegramUpdate;
 

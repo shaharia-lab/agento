@@ -21,7 +21,7 @@ use tokio::sync::{mpsc, oneshot};
 
 use super::errors::{Error, Result};
 use super::init_types::{AccountInfo, AgentInfo, InitializeResponse, ModelInfo, SlashCommand};
-use super::messages::{message_type, system_subtype, Event, Result as RunResult};
+use super::messages::{Event, Result as RunResult, message_type, system_subtype};
 use super::options::Options;
 use super::process::{self, ControlResponse, Shared};
 
@@ -481,10 +481,10 @@ async fn result_from_stream(mut stream: Stream) -> Result<RunResult> {
             message_type::SYSTEM => {
                 // Surface process-level errors (bad flag, auth failure, crash)
                 // synthesised because no result message arrived.
-                if let Some(system) = &event.system {
-                    if system.subtype == system_subtype::ERROR {
-                        return Err(Error::Other(format!("claude: {}", system.error)));
-                    }
+                if let Some(system) = &event.system
+                    && system.subtype == system_subtype::ERROR
+                {
+                    return Err(Error::Other(format!("claude: {}", system.error)));
                 }
             }
             _ => {}

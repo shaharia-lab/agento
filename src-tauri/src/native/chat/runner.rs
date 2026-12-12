@@ -61,10 +61,10 @@
 
 use rusqlite::OptionalExtension;
 
-use crate::claude::messages::SystemMessage;
-use crate::claude::options::{permission_mode, Options};
-use crate::claude::permissions::PermissionHandler;
 use crate::claude::InProcessMcpServer;
+use crate::claude::messages::SystemMessage;
+use crate::claude::options::{Options, permission_mode};
+use crate::claude::permissions::PermissionHandler;
 use crate::native::agents::{Agent, Capabilities};
 use crate::native::tasks::TaskPermissionMode;
 
@@ -522,11 +522,11 @@ pub async fn build_options(
         opts = opts.with_model(model);
     }
 
-    if let Some(agent) = &spec.agent {
-        if !agent.system_prompt.is_empty() {
-            // Go interpolates `{{current_date}}` / `{{current_time}}` here.
-            opts = opts.with_system_prompt(interpolate(&agent.system_prompt));
-        }
+    if let Some(agent) = &spec.agent
+        && !agent.system_prompt.is_empty()
+    {
+        // Go interpolates `{{current_date}}` / `{{current_time}}` here.
+        opts = opts.with_system_prompt(interpolate(&agent.system_prompt));
     }
 
     // `appendModelAndPromptOpts`: resume wins, then a custom id, then neither —
@@ -1142,15 +1142,15 @@ fn wrap_permission_handler(inner: PermissionHandler, allowed: Vec<String>) -> Pe
 /// `ResolveAgentClaudeDir`: the agent's own override when it is absolute,
 /// otherwise the run default.
 fn resolve_agent_config_dir(agent: Option<&Agent>, settings: &TurnSettings) -> String {
-    if let Some(agent) = agent {
-        if !agent.claude_config_dir.is_empty() {
-            let normalized = crate::native::settings::normalize(&agent.claude_config_dir);
-            if let Some(dir) = crate::native::settings::absolute_dir(&normalized) {
-                // An absolute per-agent override answers outright, and the
-                // settings row is never touched — `ResolveAgentClaudeDir`
-                // returns before `ClaudeRunConfigDir` for the same reason.
-                return dir;
-            }
+    if let Some(agent) = agent
+        && !agent.claude_config_dir.is_empty()
+    {
+        let normalized = crate::native::settings::normalize(&agent.claude_config_dir);
+        if let Some(dir) = crate::native::settings::absolute_dir(&normalized) {
+            // An absolute per-agent override answers outright, and the
+            // settings row is never touched — `ResolveAgentClaudeDir`
+            // returns before `ClaudeRunConfigDir` for the same reason.
+            return dir;
         }
     }
     // A relative override is discarded rather than honoured: the subprocess
@@ -2199,9 +2199,11 @@ mod tests {
     #[test]
     fn no_mcp_capability_is_no_plan_and_no_database_read() {
         assert!(mcp_plan(None, None, None).expect("no caps").is_none());
-        assert!(mcp_plan(Some(&Capabilities::default()), None, None)
-            .expect("no mcp")
-            .is_none());
+        assert!(
+            mcp_plan(Some(&Capabilities::default()), None, None)
+                .expect("no mcp")
+                .is_none()
+        );
         // Present but empty is the same as absent, exactly as `local: []` is.
         let empty = Capabilities {
             built_in: None,
@@ -2242,12 +2244,14 @@ mod tests {
         assert!(err.contains(r#"MCP server "wa-1""#), "{err}");
 
         // A name with no integration row and no yaml entry.
-        assert!(mcp_plan(
-            Some(&caps_naming("not-an-integration", None)),
-            Some(file.path()),
-            None
-        )
-        .is_err());
+        assert!(
+            mcp_plan(
+                Some(&caps_naming("not-an-integration", None)),
+                Some(file.path()),
+                None
+            )
+            .is_err()
+        );
 
         // One unresolvable name among several refuses the whole turn: a partial
         // tool set is the failure the refusal exists to prevent.
@@ -2421,9 +2425,11 @@ mod tests {
         // server is untouched by a typo in a file it never consults, which is
         // Part A's lesson applied to the parser.
         std::fs::write(&path, "\t not: [even, yaml\n").expect("write");
-        assert!(mcp_plan(Some(&Capabilities::default()), None, Some(&path))
-            .expect("no mcp capability, no registry read")
-            .is_none());
+        assert!(
+            mcp_plan(Some(&Capabilities::default()), None, Some(&path))
+                .expect("no mcp capability, no registry read")
+                .is_none()
+        );
     }
 
     /// The whole of #311's runner half: a github-only agent runs natively, with
@@ -2932,12 +2938,14 @@ mod tests {
     #[test]
     fn a_missing_settings_file_is_not_named() {
         let dir = tempfile::tempdir().expect("tempdir");
-        assert!(settings_file_from(
-            &dir.path().to_string_lossy(),
-            &dir.path().to_string_lossy(),
-            ""
-        )
-        .is_none());
+        assert!(
+            settings_file_from(
+                &dir.path().to_string_lossy(),
+                &dir.path().to_string_lossy(),
+                ""
+            )
+            .is_none()
+        );
 
         let path = dir.path().to_string_lossy().into_owned();
         seed_index(
@@ -3211,10 +3219,12 @@ mod tests {
             "a user is never shown the key: {message}"
         );
         // …while the log line, which a bug report quotes, keeps the key.
-        assert!(!crate::native::writes::testlog::matching(&format!(
-            r#"mcp tools not offered to the model server="{id}""#
-        ))
-        .is_empty());
+        assert!(
+            !crate::native::writes::testlog::matching(&format!(
+                r#"mcp tools not offered to the model server="{id}""#
+            ))
+            .is_empty()
+        );
     }
 
     /// A server that ended up hosting nothing the agent asked for is already

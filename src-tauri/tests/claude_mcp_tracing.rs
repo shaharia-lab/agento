@@ -16,7 +16,7 @@
 
 use std::sync::Mutex;
 
-use agento_lib::claude::{new_tool, tool_server, CancellationToken, InProcessMcpServer};
+use agento_lib::claude::{CancellationToken, InProcessMcpServer, new_tool, tool_server};
 use rmcp::model::CallToolResult;
 use schemars::JsonSchema;
 

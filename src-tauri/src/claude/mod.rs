@@ -81,24 +81,24 @@ pub use rmcp;
 /// Go SDK release this was ported from.
 pub const SDK_VERSION: &str = "0.3.0";
 
-pub use client::{query, run, InterruptReceipt, Stream, StreamControl};
+pub use client::{InterruptReceipt, Stream, StreamControl, query, run};
 pub use errors::{Error, Result};
-pub use hooks::{hook_event, HookFunc, HookMatcher, HookOutput};
+pub use hooks::{HookFunc, HookMatcher, HookOutput, hook_event};
 pub use init_types::{AccountInfo, AgentInfo, ModelInfo, SlashCommand};
-pub use mcp::{start_in_process_mcp_server, InProcessMcpServer};
+pub use mcp::{InProcessMcpServer, start_in_process_mcp_server};
 pub use messages::{
-    block, message_type, result_subtype, system_subtype, AssistantMessage, ContentBlock,
-    ContentBlocks, Event, ModelUsage, Result as RunResult, SystemMessage, TaskStatus,
-    TerminalReason, ToolProgressMessage, Usage, UserMessage,
+    AssistantMessage, ContentBlock, ContentBlocks, Event, ModelUsage, Result as RunResult,
+    SystemMessage, TaskStatus, TerminalReason, ToolProgressMessage, Usage, UserMessage, block,
+    message_type, result_subtype, system_subtype,
 };
 pub use options::{
-    effort, permission_mode, setting_source, thinking, AgentDefinition, McpHttpServer,
-    McpSseServer, McpStdioServer, Options, OutputFormat, SandboxSettings, SdkPluginConfig,
-    SpawnFuture, SpawnHook, Spawned, SystemPromptPreset, ToolsPreset,
+    AgentDefinition, McpHttpServer, McpSseServer, McpStdioServer, Options, OutputFormat,
+    SandboxSettings, SdkPluginConfig, SpawnFuture, SpawnHook, Spawned, SystemPromptPreset,
+    ToolsPreset, effort, permission_mode, setting_source, thinking,
 };
 pub use permissions::{
     ElicitationHandler, PermissionContext, PermissionHandler, PermissionResult, PermissionUpdate,
 };
 pub use session::Session;
-pub use sessions::{get_session_messages, list_sessions, SessionSummary, SessionTranscript};
-pub use tool::{new_tool, tool_server, CancellationToken, ToolDef, ToolServer};
+pub use sessions::{SessionSummary, SessionTranscript, get_session_messages, list_sessions};
+pub use tool::{CancellationToken, ToolDef, ToolServer, new_tool, tool_server};

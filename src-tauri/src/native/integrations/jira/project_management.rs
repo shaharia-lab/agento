@@ -44,12 +44,12 @@
 //! the encoded shape is not the source's field order.
 
 use schemars::JsonSchema;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 use crate::native::gourl::path_escape;
 
-use super::client::{clamp_max_results, Client};
+use super::client::{Client, clamp_max_results};
 use super::text_result;
 
 /// `jiraAPIIssue` — note the **trailing slash**, which is why callers append a

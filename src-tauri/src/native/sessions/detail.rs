@@ -63,7 +63,7 @@ use super::summary::{SessionCost, SessionSummary, TokenUsage};
 use crate::native::gotime::GoTime;
 use crate::native::insights::transcript::{self, Event};
 use crate::native::scanner::summary_file;
-use crate::native::{gojson, gopath, settings, Answer};
+use crate::native::{Answer, gojson, gopath, settings};
 
 /// `previewMaxRunes`.
 const PREVIEW_MAX_CHARS: usize = 120;
@@ -390,10 +390,10 @@ fn process_user_event(
     // Every event stays in the rendered list; only the counters distinguish
     // genuine turns from `tool_result` carriers.
     summary.event_count += 1;
-    if let Some(m) = &ev.message {
-        if transcript::is_user_turn_content(&m.content) {
-            summary.message_count += 1;
-        }
+    if let Some(m) = &ev.message
+        && transcript::is_user_turn_content(&m.content)
+    {
+        summary.message_count += 1;
     }
 
     messages.push(SessionMessage {
@@ -456,10 +456,10 @@ fn process_assistant_event(
     }
 
     summary.event_count += 1;
-    if let Some(m) = &ev.message {
-        if transcript::is_assistant_reply(&m.content) {
-            summary.message_count += 1;
-        }
+    if let Some(m) = &ev.message
+        && transcript::is_assistant_reply(&m.content)
+    {
+        summary.message_count += 1;
     }
     messages.push(msg);
 }
@@ -602,8 +602,9 @@ fn patch_from_cache(conn: &Connection, session_id: &str, detail: &mut SessionDet
 
     // Only as a fallback: reading these unconditionally would blank a title
     // Claude Code has just written but the scanner has not re-read.
-    if detail.summary.native_title.is_empty() && detail.summary.ai_title.is_empty() {
-        if let Some((native, ai)) = conn
+    if detail.summary.native_title.is_empty()
+        && detail.summary.ai_title.is_empty()
+        && let Some((native, ai)) = conn
             .query_row(
                 "SELECT native_title, ai_title FROM claude_session_cache WHERE session_id = ?1",
                 [session_id],
@@ -611,10 +612,9 @@ fn patch_from_cache(conn: &Connection, session_id: &str, detail: &mut SessionDet
             )
             .optional()
             .unwrap_or_default()
-        {
-            detail.summary.native_title = native;
-            detail.summary.ai_title = ai;
-        }
+    {
+        detail.summary.native_title = native;
+        detail.summary.ai_title = ai;
     }
     detail.summary.display_title = super::summary::resolve_display_title(&detail.summary);
 

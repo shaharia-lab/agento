@@ -1652,28 +1652,27 @@ fn usage_rows(db: &NamedTempFile) -> Vec<UsageRow> {
              cost_usd, unpriced FROM gateway_usage_log ORDER BY created_at, rowid",
         )
         .expect("prepare");
-    let rows = stmt
-        .query_map([], |r| {
-            Ok(UsageRow {
-                alias: r.get(0)?,
-                provider: r.get(1)?,
-                model_id: r.get(2)?,
-                prompt: r.get(3)?,
-                completion: r.get(4)?,
-                cache_read: r.get(5)?,
-                cache_write: r.get(6)?,
-                status: r.get(7)?,
-                streamed: r.get(8)?,
-                surface: r.get(9)?,
-                token_sub: r.get(10)?,
-                cost_usd: r.get(11)?,
-                unpriced: r.get(12)?,
-            })
+
+    stmt.query_map([], |r| {
+        Ok(UsageRow {
+            alias: r.get(0)?,
+            provider: r.get(1)?,
+            model_id: r.get(2)?,
+            prompt: r.get(3)?,
+            completion: r.get(4)?,
+            cache_read: r.get(5)?,
+            cache_write: r.get(6)?,
+            status: r.get(7)?,
+            streamed: r.get(8)?,
+            surface: r.get(9)?,
+            token_sub: r.get(10)?,
+            cost_usd: r.get(11)?,
+            unpriced: r.get(12)?,
         })
-        .expect("query")
-        .collect::<Result<Vec<_>, _>>()
-        .expect("rows");
-    rows
+    })
+    .expect("query")
+    .collect::<Result<Vec<_>, _>>()
+    .expect("rows")
 }
 
 /// Wait for the log to reach `want` rows, then return them.

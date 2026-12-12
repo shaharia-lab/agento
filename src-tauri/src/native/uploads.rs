@@ -39,7 +39,7 @@ use std::path::{Path, PathBuf};
 use axum::http::Method;
 use serde::Serialize;
 
-use super::writes::{finish, WriteError};
+use super::writes::{WriteError, finish};
 
 /// The route, named so `proxy.rs` can size the body cap without duplicating it.
 pub const PATH: &str = "/api/uploads";

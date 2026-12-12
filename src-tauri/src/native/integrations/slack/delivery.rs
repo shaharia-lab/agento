@@ -35,7 +35,7 @@ use crate::claude::CancellationToken;
 use crate::native::db;
 use crate::native::trigger::dispatcher::NO_RESPONSE_REPLY;
 
-use super::client::{api_error_code, Client};
+use super::client::{Client, api_error_code};
 use super::{inbound, mrkdwn};
 
 /// What one run says to Slack. `body` is raw Markdown: the answer on a
@@ -468,12 +468,13 @@ mod tests {
             assert_eq!(replies, expected, "in order, one per chunk");
             assert!(mine[1..].iter().all(|p| p.1 == TS));
         }
-        assert!(fake
-            .auth
-            .lock()
-            .expect("lock")
-            .iter()
-            .all(|h| h == &format!("Bearer {TOKEN}")));
+        assert!(
+            fake.auth
+                .lock()
+                .expect("lock")
+                .iter()
+                .all(|h| h == &format!("Bearer {TOKEN}"))
+        );
         assert_no_token(&results);
     }
 
@@ -778,9 +779,11 @@ mod tests {
         let db = mapped_db();
         let mut map = mapping(&db, "chat-a");
         let results = deliver(TOKEN, &channels(&["C1", "C2"]), &run("hi"), &mut map).await;
-        assert!(results
-            .iter()
-            .all(|r| matches!(r.outcome, ChannelOutcome::Sent { .. })));
+        assert!(
+            results
+                .iter()
+                .all(|r| matches!(r.outcome, ChannelOutcome::Sent { .. }))
+        );
         assert!(map.is_none(), "the mapping was taken");
         assert_eq!(
             mapped(&db),
@@ -852,9 +855,11 @@ mod tests {
         let mut map = mapping(&db, "chat-a");
         let results = deliver(TOKEN, &channels(&["C1", "C2"]), &run("hi"), &mut map).await;
         set_api_base(None);
-        assert!(results
-            .iter()
-            .all(|r| matches!(r.outcome, ChannelOutcome::Sent { .. })));
+        assert!(
+            results
+                .iter()
+                .all(|r| matches!(r.outcome, ChannelOutcome::Sent { .. }))
+        );
         assert_eq!(mapped(&db).len(), 1, "nothing was added");
         assert_eq!(
             fake.methods

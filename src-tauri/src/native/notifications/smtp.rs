@@ -33,13 +33,13 @@
 //! is what makes a user pressing the button again a second failed dial rather
 //! than a second email.
 
-use lettre::message::{header::ContentType, MultiPart, SinglePart};
+use lettre::message::{MultiPart, SinglePart, header::ContentType};
 use lettre::transport::smtp::authentication::{Credentials, Mechanism};
 use lettre::transport::smtp::client::{Tls, TlsParameters};
 use lettre::{Message, SmtpTransport, Transport};
 
-use super::template::{build_email_html, SUBJECT_PREFIX};
 use super::SmtpConfig;
+use super::template::{SUBJECT_PREFIX, build_email_html};
 
 /// `notification.Message`, minus the `To` field nothing sets.
 pub struct Mail {

@@ -123,15 +123,15 @@ fn read_summary_file(
             continue;
         }
 
-        if bounds_session_time_range(&ev.event_type) {
-            if let Some(ts) = ev.timestamp {
-                range.update(ts);
-                // The same event set that bounds the time range feeds active
-                // duration, so active time is contained in [start, last] by
-                // construction — a pr-link posted days after the conversation
-                // can extend neither.
-                active.observe(ts, ev.event_type == "assistant");
-            }
+        if bounds_session_time_range(&ev.event_type)
+            && let Some(ts) = ev.timestamp
+        {
+            range.update(ts);
+            // The same event set that bounds the time range feeds active
+            // duration, so active time is contained in [start, last] by
+            // construction — a pr-link posted days after the conversation
+            // can extend neither.
+            active.observe(ts, ev.event_type == "assistant");
         }
 
         update_metadata_from_event(&mut summary, ev);
@@ -142,15 +142,14 @@ fn read_summary_file(
             count_sidechain_users,
         );
 
-        if ev.event_type == "assistant" {
-            if let Some(message) = &ev.message {
-                if message.usage.is_some() {
-                    let mut u = TokenUsage::default();
-                    add_assistant_usage(&mut u, message);
-                    if let Some(ts) = ev.timestamp {
-                        costs.add_assistant_message(&message.model, &u, ts);
-                    }
-                }
+        if ev.event_type == "assistant"
+            && let Some(message) = &ev.message
+            && message.usage.is_some()
+        {
+            let mut u = TokenUsage::default();
+            add_assistant_usage(&mut u, message);
+            if let Some(ts) = ev.timestamp {
+                costs.add_assistant_message(&message.model, &u, ts);
             }
         }
     }

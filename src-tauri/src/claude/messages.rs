@@ -1462,19 +1462,19 @@ pub(crate) fn parse_line(line: &[u8]) -> Option<Event> {
                     // matters because a stopped task may report its terminal
                     // state only here. A top-level status, if a future CLI
                     // sends one, is authoritative and kept.
-                    if t.status.is_empty() {
-                        if let Some(patch) = t.patch.as_ref() {
-                            #[derive(Deserialize)]
-                            struct Patch {
-                                #[serde(default)]
-                                status: TaskStatus,
-                            }
-                            match serde_json::from_str::<Patch>(patch.get()) {
-                                Ok(p) => t.status = p.status,
-                                Err(e) => {
-                                    if event.decode_err.is_none() {
-                                        event.decode_err = Some(e.to_string());
-                                    }
+                    if t.status.is_empty()
+                        && let Some(patch) = t.patch.as_ref()
+                    {
+                        #[derive(Deserialize)]
+                        struct Patch {
+                            #[serde(default)]
+                            status: TaskStatus,
+                        }
+                        match serde_json::from_str::<Patch>(patch.get()) {
+                            Ok(p) => t.status = p.status,
+                            Err(e) => {
+                                if event.decode_err.is_none() {
+                                    event.decode_err = Some(e.to_string());
                                 }
                             }
                         }

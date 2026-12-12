@@ -58,7 +58,7 @@ mod current_time;
 /// fixed instant. [`local_tools`] is how the tool itself is reached.
 pub use current_time::format_current_time;
 
-use crate::claude::{tool_server, InProcessMcpServer, Result, ToolDef};
+use crate::claude::{InProcessMcpServer, Result, ToolDef, tool_server};
 
 /// The MCP server name every local tool is hosted under — `LocalMCPServerName`.
 ///

@@ -331,34 +331,39 @@ fn process_batch(db_path: &Path, batch: BTreeSet<Pending>, shared: &Shared) -> b
     std::thread::scope(|scope| {
         for _ in 0..readers {
             let (next, items, tx) = (&next, &items, tx.clone());
-            scope.spawn(move || loop {
-                if shared.stopped() {
-                    return;
-                }
-                let Some(item) = items.get(next.fetch_add(1, Ordering::Relaxed)) else {
-                    return;
-                };
-                let files = processors::session_files(&item.session_id, Path::new(&item.file_path));
-                match session_text(&files) {
-                    Ok(text) => {
-                        let findings = scan::scan(&text);
-                        let text = if findings.is_empty() {
-                            String::new()
-                        } else {
-                            text
-                        };
-                        let scanned = Scanned {
-                            item: item.clone(),
-                            text,
-                            findings,
-                        };
-                        if tx.send(scanned).is_err() {
-                            return;
+            scope.spawn(move || {
+                loop {
+                    if shared.stopped() {
+                        return;
+                    }
+                    let Some(item) = items.get(next.fetch_add(1, Ordering::Relaxed)) else {
+                        return;
+                    };
+                    let files =
+                        processors::session_files(&item.session_id, Path::new(&item.file_path));
+                    match session_text(&files) {
+                        Ok(text) => {
+                            let findings = scan::scan(&text);
+                            let text = if findings.is_empty() {
+                                String::new()
+                            } else {
+                                text
+                            };
+                            let scanned = Scanned {
+                                item: item.clone(),
+                                text,
+                                findings,
+                            };
+                            if tx.send(scanned).is_err() {
+                                return;
+                            }
+                        }
+                        // Named by its file path, never its session id — see the
+                        // note on the store failure below.
+                        Err(e) => {
+                            log::warn!("credentials checker: skipping {}: {e}", item.file_path)
                         }
                     }
-                    // Named by its file path, never its session id — see the
-                    // note on the store failure below.
-                    Err(e) => log::warn!("credentials checker: skipping {}: {e}", item.file_path),
                 }
             });
         }

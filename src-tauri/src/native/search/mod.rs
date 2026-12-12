@@ -79,7 +79,7 @@
 
 pub mod normalize;
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 
 /// The bm25 column weights, in the FTS table's column order.
 ///

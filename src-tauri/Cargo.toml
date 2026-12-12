@@ -3,7 +3,7 @@ name = "agento"
 version = "1.6.0"
 description = "Personal AI agent platform for Claude Code"
 authors = ["Shaharia Lab"]
-edition = "2021"
+edition = "2024"
 # 1.88 rather than 1.77 because `rmcp` 3.x declares that MSRV and cargo refuses
 # to resolve it otherwise — it silently picks `rmcp` 2.x instead, which is a
 # superseded major. Both CI workflows install `stable`, so nothing here was

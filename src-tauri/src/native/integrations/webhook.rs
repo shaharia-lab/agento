@@ -88,10 +88,10 @@ fn webhook_info(db_path: &Path, id: &str) -> Result<WebhookInfo, String> {
 /// `https://x.example//webhooks/telegram/…`, which Telegram registers verbatim
 /// and then calls.
 pub fn public_url(db_path: &Path) -> String {
-    if let Ok(from_env) = std::env::var("AGENTO_PUBLIC_URL") {
-        if !from_env.is_empty() {
-            return from_env.trim_end_matches('/').to_string();
-        }
+    if let Ok(from_env) = std::env::var("AGENTO_PUBLIC_URL")
+        && !from_env.is_empty()
+    {
+        return from_env.trim_end_matches('/').to_string();
     }
     let Ok(conn) = db::open_read_only(db_path) else {
         return String::new();

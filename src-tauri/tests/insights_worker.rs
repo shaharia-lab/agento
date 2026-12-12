@@ -144,8 +144,8 @@ fn indexed(db_path: &Path) -> bool {
 ///   stall and measure nothing.
 #[test]
 fn the_worker_does_its_database_work_off_the_runtime() {
-    use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{Duration, Instant};
 
     /// How long the lock is held. Long enough that a parked worker is

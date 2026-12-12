@@ -32,7 +32,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use agento_lib::claude_cli::{cached, executable, prime, spawnable_at, Source, REFRESH_COOLDOWN};
+use agento_lib::claude_cli::{REFRESH_COOLDOWN, Source, cached, executable, prime, spawnable_at};
 
 #[test]
 fn a_cli_that_stops_being_spawnable_is_resolved_again_without_a_restart() {

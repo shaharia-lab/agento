@@ -65,10 +65,10 @@ use axum::http::Method;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
-use super::patch::{set_top_level_key_if, PatchError};
+use super::patch::{PatchError, set_top_level_key_if};
 use super::{go_json_valid, is_utf8, settings_json_path};
-use crate::native::writes::{decode_body, finish, WriteError};
-use crate::native::{db, gojson, settings, Answer, Ctx, Endpoint, Request};
+use crate::native::writes::{WriteError, decode_body, finish};
+use crate::native::{Answer, Ctx, Endpoint, Request, db, gojson, settings};
 
 /// What Claude Code uses when no settings file names the key.
 const DEFAULT_CLEANUP_PERIOD_DAYS: i64 = 30;
@@ -323,7 +323,7 @@ fn put_with(
             return Err(WriteError::validation(
                 "config_dir",
                 "must be one of the config dirs Agento indexes",
-            ))
+            ));
         }
     };
     // Refused here first, so a file that cannot even be read is a 422 with

@@ -39,12 +39,12 @@
 //!   here; `update_page` has none and always sends all five keys.
 
 use schemars::JsonSchema;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::claude::{new_tool, CancellationToken, ToolDef};
+use crate::claude::{CancellationToken, ToolDef, new_tool};
 use crate::native::gourl::{path_escape, query_escape};
 
-use super::client::{clamp_limit, Client};
+use super::client::{Client, clamp_limit};
 use super::text_result;
 
 /// `json.Marshal(payload)` for a Go `map[string]any`.
