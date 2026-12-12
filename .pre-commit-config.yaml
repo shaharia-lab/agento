@@ -1,7 +1,10 @@
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+minimum_pre_commit_version: "3.2.0"
+
 repos:
-  # ── General hygiene ──────────────────────────────────────────────────────────
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
     hooks:
       # The email skeleton is a frozen artifact, asserted byte for byte against
       # the golden in parity/. Its trailing whitespace is load-bearing — the
@@ -12,9 +15,13 @@ repos:
         exclude: ^src-tauri/src/native/notifications/email\.html$
       - id: end-of-file-fixer
         exclude: ^src-tauri/src/native/notifications/email\.html$
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
       - id: check-yaml
       - id: check-json
-      - id: check-merge-conflict
+      - id: check-toml
       - id: no-commit-to-branch
         args: [--branch, main]
       - id: no-commit-to-branch
@@ -22,8 +29,57 @@ repos:
         args: [--branch, main]
         stages: [pre-push]
 
-# The real checks live in `.github/workflows/ci.yml`: `cargo fmt --check`,
-# `cargo clippy -D warnings`, `cargo test`, and `npm run build` (which
-# typechecks). They are deliberately not mirrored here — a `cargo clippy
-# --all-targets` on every commit is a minute-plus, and CI is where the gate
-# belongs.
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: forbid-env-files
+        name: forbid committing .env files
+        entry: Do not commit .env files (use .env.example instead)
+        language: fail
+        files: (^|/)\.env(\.(?!example$)[^/]+)?$
+
+      - id: cargo-fmt
+        name: cargo fmt --check
+        entry: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+        language: system
+        files: \.rs$
+        pass_filenames: false
+
+      - id: frontend-build
+        name: frontend typecheck and build (npm run build)
+        entry: npm run build
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: cargo-clippy
+        name: cargo clippy --locked --all-targets
+        entry: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: cargo-test
+        name: cargo test --locked
+        entry: cargo test --manifest-path src-tauri/Cargo.toml --locked
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: cargo-audit
+        name: cargo audit (mirrors audit.yml)
+        entry: bash -c 'if command -v cargo-audit >/dev/null 2>&1; then (cd src-tauri && cargo audit); else echo "cargo-audit not installed; skipping (CI runs it)"; fi'
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: npm-audit
+        name: npm audit (mirrors audit.yml)
+        entry: npm audit --omit=dev --audit-level=high
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

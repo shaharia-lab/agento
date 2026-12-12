@@ -129,7 +129,7 @@ jobs:
 
       - name: Rust lints
         working-directory: src-tauri
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       # Covers every endpoint, including the frozen goldens in parity/. This is
       # their only reader, so a change to one of those files is only ever
@@ -149,7 +149,7 @@ jobs:
       # not the execution time.
       - name: Rust tests
         working-directory: src-tauri
-        run: cargo test
+        run: cargo test --locked
 
       # A full `tauri build` here would double CI time; compiling a
       # release-derived profile is what actually catches the
@@ -165,7 +165,7 @@ jobs:
       # reach this profile. See `[profile.ci]` in src-tauri/Cargo.toml.
       - name: Compile Rust (ci profile)
         working-directory: src-tauri
-        run: cargo build --profile ci
+        run: cargo build --locked --profile ci
 
   # Windows x86_64 is a shipped release target (`release.yml` builds
   # `x86_64-pc-windows-msvc`) and nothing compiled the `cfg(windows)` arms until
@@ -249,7 +249,7 @@ jobs:
 
       - name: Rust lints (windows arms)
         working-directory: src-tauri
-        run: cargo clippy --lib -- -D warnings
+        run: cargo clippy --locked --lib -- -D warnings
 
       # Named filters, not the whole lib — see the comment above the job.
       #
@@ -266,7 +266,7 @@ jobs:
         working-directory: src-tauri
         run: |
           set -o pipefail
-          cargo test --lib -- \
+          cargo test --locked --lib -- \
             native::gopath \
             native::sessions::projects \
             native::claude_settings::profiles::tests::a_windows_path_outside_the_dir_is_refused \

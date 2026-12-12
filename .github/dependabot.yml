@@ -8,95 +8,93 @@ version: 2
 # and `groups` (version updates unless `applies-to` says otherwise) do not
 # touch security updates either.
 #
-# Schedule: the 1st and 15th of each month, the org's pattern (Dependabot has
-# no 14-day interval). Security updates ignore the schedule and open at once.
+# Schedule: the 1st and 15th of each month (Dependabot has no 14-day interval).
+# Security updates ignore the schedule and open at once.
 updates:
   # Rust: the app's backend. Patch updates only, single grouped PR.
-  #
-  # This entry replaces the `gomod` one, which pointed at a `go.mod` deleted
-  # with the Go server (#391) and had been resolving to nothing since. Cargo
-  # went uncovered for that whole period — the backend is Rust, so this is the
-  # entry that actually keeps it current.
-  - package-ecosystem: cargo
-    directory: /src-tauri
+  - package-ecosystem: "cargo"
+    directory: "/src-tauri"
     schedule:
-      interval: cron
+      interval: "cron"
       cronjob: "0 6 1,15 * *"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 1
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 2
     ignore:
       - dependency-name: "*"
-        update-types:
-          - "version-update:semver-major"
-          - "version-update:semver-minor"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
-      backend:
-        patterns:
-          - "*"
-      backend-security:
+      cargo-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+      cargo-security:
         applies-to: security-updates
-        patterns:
-          - "*"
+        patterns: ["*"]
 
   # Frontend: npm packages — patch updates only, single grouped PR.
-  #
-  # `/`, not `/frontend`: the app moved to the repository root (#392) and the
-  # old path stopped matching anything.
-  - package-ecosystem: npm
-    directory: /
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
-      interval: cron
+      interval: "cron"
       cronjob: "0 6 1,15 * *"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 1
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 2
     # typescript-eslint does not support TS 7 yet; eslint-plugin-react-hooks 7.1
     # introduces stricter rules that need a dedicated cleanup pass
     ignore:
       - dependency-name: "*"
-        update-types:
-          - "version-update:semver-major"
-          - "version-update:semver-minor"
-      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "typescript"
         versions: [">=7.0.0"]
-      - dependency-name: eslint-plugin-react-hooks
+      - dependency-name: "eslint-plugin-react-hooks"
         versions: [">=7.1.0"]
     groups:
-      frontend:
-        patterns:
-          - "*"
-      frontend-security:
+      npm-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+      npm-security:
         applies-to: security-updates
-        patterns:
-          - "*"
+        patterns: ["*"]
 
-  # GitHub Actions — single grouped PR
-  - package-ecosystem: github-actions
-    directory: /
+  # GitHub Actions — patch updates only, single grouped PR.
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: cron
+      interval: "cron"
       cronjob: "0 6 1,15 * *"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 1
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 21
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
-      actions:
-        patterns:
-          - "*"
-      actions-security:
+      github-actions-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+      github-actions-security:
         applies-to: security-updates
-        patterns:
-          - "*"
+        patterns: ["*"]
 
   # The website (/web) is not version-tracked (limit 0); this entry exists only
   # so its security updates arrive as one grouped PR instead of one per package.
-  - package-ecosystem: npm
-    directory: /web
+  - package-ecosystem: "npm"
+    directory: "/web"
     schedule:
-      interval: cron
+      interval: "cron"
       cronjob: "0 6 1,15 * *"
-      timezone: Europe/Berlin
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       web-security:
         applies-to: security-updates
-        patterns:
-          - "*"
+        patterns: ["*"]
