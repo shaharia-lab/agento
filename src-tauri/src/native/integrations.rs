@@ -1763,11 +1763,26 @@ fn link_task_read_only(conn: &rusqlite::Connection, task_id: &str) -> Result<(),
 /// `timeout_minutes` is refused rather than clamped for the same reason a bad
 /// mode is: a 422 naming the field is the only answer that tells the caller
 /// which of the two they got wrong.
+///
+/// **`bypass` is refused on an unlinked rule (#791).** An unlinked rule has no
+/// task, so its own run passes [`crate::native::agent_run::PermissionGate::NotFull`]
+/// (#694) and `bypass` is refused on every run. The write refuses the choice
+/// up front, naming `permission_mode`, rather than storing a rule whose every
+/// run ends in the generic error reply. A linked rule may still carry it: its
+/// own permission mode is unused while a task is linked. Existing stored
+/// unlinked `bypass` rows are left alone — no migration rewrites them — and
+/// read back as stored; any save that leaves that state unchanged is refused.
 fn validate_rule_settings(req: &TriggerRuleRequest) -> Result<(), WriteError> {
     if !super::chats::is_valid_permission_mode(&req.permission_mode) {
         return Err(WriteError::validation(
             "permission_mode",
             r#"must be one of "bypass", "default", "plan", "dontAsk", or empty"#,
+        ));
+    }
+    if req.task_id.is_empty() && req.permission_mode == "bypass" {
+        return Err(WriteError::validation(
+            "permission_mode",
+            "bypass requires a linked task: an unlinked rule always runs with permission checks on",
         ));
     }
     if !(0..=RULE_MAX_TIMEOUT_MINUTES).contains(&req.timeout_minutes) {
@@ -4815,9 +4830,24 @@ mod tests {
     fn every_declared_permission_mode_and_both_timeout_bounds_are_accepted() {
         let file = migrated();
         seed_integration(&file, "int-1");
+        Connection::open(file.path())
+            .expect("open")
+            .execute(
+                "INSERT INTO scheduled_tasks (id, name, prompt, permission_mode)
+                 VALUES ('task-1', 'T', 'p', 'full')",
+                [],
+            )
+            .expect("seed task");
 
         for mode in super::super::chats::CHAT_PERMISSION_MODES {
-            let body = format!(r#"{{"agent_slug":"a","permission_mode":"{mode}"}}"#);
+            // #791: `bypass` requires a linked task; every other mode is valid
+            // on an unlinked rule too.
+            let task = if mode == "bypass" {
+                r#","task_id":"task-1""#
+            } else {
+                ""
+            };
+            let body = format!(r#"{{"agent_slug":"a","permission_mode":"{mode}"{task}}}"#);
             create_trigger_rule(file.path(), "int-1", body.as_bytes())
                 .unwrap_or_else(|e| panic!("permission_mode {mode:?}: {}", e.message()));
         }
@@ -4827,6 +4857,185 @@ mod tests {
             create_trigger_rule(file.path(), "int-1", body.as_bytes())
                 .unwrap_or_else(|e| panic!("timeout_minutes {minutes}: {}", e.message()));
         }
+    }
+
+    /// #791: an unlinked rule's own run passes `PermissionGate::NotFull`
+    /// (#694), so `bypass` can only fail. Both writes refuse it with a 422 on
+    /// `permission_mode` — whether the rule would be on or off — and write
+    /// nothing. An existing unlinked rule cannot be changed to `bypass` either.
+    #[test]
+    fn an_unlinked_rule_with_bypass_is_422_on_create_and_update() {
+        const REFUSED: &str = r#"validation error for "permission_mode": bypass requires a linked task: an unlinked rule always runs with permission checks on"#;
+        let file = migrated();
+        seed_integration(&file, "int-1");
+
+        let bodies: [&[u8]; 2] = [
+            br#"{"agent_slug":"a","permission_mode":"bypass"}"#,
+            br#"{"agent_slug":"a","enabled":true,"permission_mode":"bypass",
+                 "filter_user_ids":["U0123ABCD"]}"#,
+        ];
+        for body in bodies {
+            let err = create_trigger_rule(file.path(), "int-1", body).expect_err("create");
+            assert_eq!(err.status(), axum::http::StatusCode::UNPROCESSABLE_ENTITY);
+            assert_eq!(err.message(), REFUSED);
+        }
+        assert_eq!(
+            stored(&file, "SELECT CAST(COUNT(*) AS TEXT) FROM trigger_rules"),
+            "0",
+            "neither refusal wrote a rule"
+        );
+
+        create_trigger_rule(
+            file.path(),
+            "int-1",
+            br#"{"agent_slug":"a","enabled":false}"#,
+        )
+        .expect("a valid unlinked rule");
+        let id = stored(&file, "SELECT id FROM trigger_rules");
+        for body in bodies {
+            let err = update_trigger_rule(file.path(), "int-1", &id, body).expect_err("update");
+            assert_eq!(err.status(), axum::http::StatusCode::UNPROCESSABLE_ENTITY);
+            assert_eq!(err.message(), REFUSED);
+        }
+        assert_eq!(
+            stored(
+                &file,
+                "SELECT agent_slug || '/' || permission_mode || '/' || task_id FROM trigger_rules"
+            ),
+            "a//",
+            "the refusals wrote nothing"
+        );
+    }
+
+    /// #791: `bypass` stays valid on a rule linked to a task — its own mode is
+    /// unused while the task runs — and unlinking it is refused until the
+    /// mode is changed to one an unlinked rule can run.
+    #[test]
+    fn a_linked_rule_may_be_bypass_and_unlinking_it_unchanged_is_422() {
+        let file = migrated();
+        seed_integration(&file, "int-1");
+        Connection::open(file.path())
+            .expect("open")
+            .execute(
+                "INSERT INTO scheduled_tasks (id, name, prompt, permission_mode)
+                 VALUES ('task-full', 'T', 'p', 'full')",
+                [],
+            )
+            .expect("seed task");
+
+        let linked = br#"{"agent_slug":"a","enabled":true,"permission_mode":"bypass",
+                          "task_id":"task-full","filter_user_ids":["U0123ABCD"]}"#;
+        create_trigger_rule(file.path(), "int-1", linked).expect("a linked rule may be bypass");
+        let id = stored(&file, "SELECT id FROM trigger_rules");
+        assert_eq!(
+            stored(
+                &file,
+                "SELECT permission_mode || '/' || task_id FROM trigger_rules"
+            ),
+            "bypass/task-full"
+        );
+        update_trigger_rule(file.path(), "int-1", &id, linked)
+            .expect("an update that keeps the link and bypass");
+
+        let unlinked = br#"{"agent_slug":"a","enabled":true,"permission_mode":"bypass",
+                            "task_id":"","filter_user_ids":["U0123ABCD"]}"#;
+        let err = update_trigger_rule(file.path(), "int-1", &id, unlinked).expect_err("unlink");
+        assert_eq!(err.status(), axum::http::StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(
+            err.message()
+                .starts_with(r#"validation error for "permission_mode""#),
+            "{}",
+            err.message()
+        );
+        assert_eq!(
+            stored(
+                &file,
+                "SELECT permission_mode || '/' || task_id FROM trigger_rules"
+            ),
+            "bypass/task-full",
+            "the refusal kept the old link and mode"
+        );
+
+        update_trigger_rule(
+            file.path(),
+            "int-1",
+            &id,
+            br#"{"agent_slug":"a","enabled":true,"permission_mode":"default",
+                 "filter_user_ids":["U0123ABCD"]}"#,
+        )
+        .expect("unlinking after changing the mode");
+        assert_eq!(
+            stored(
+                &file,
+                "SELECT permission_mode || '/' || task_id FROM trigger_rules"
+            ),
+            "default/"
+        );
+    }
+
+    /// #791: a rule stored as an unlinked `bypass` before this check existed is
+    /// data, not silently migrated. Reads keep returning it; a write that
+    /// leaves the state alone — including the row's enabled switch — is
+    /// refused, and changing the mode or linking a task saves normally.
+    #[test]
+    fn a_stored_unlinked_bypass_rule_is_preserved_and_can_be_fixed() {
+        let file = migrated();
+        seed_integration(&file, "int-1");
+        Connection::open(file.path())
+            .expect("open")
+            .execute(
+                "INSERT INTO trigger_rules
+                    (id, integration_id, name, agent_slug, enabled, permission_mode,
+                     filter_user_ids, created_at, updated_at)
+                 VALUES ('old', 'int-1', 'Old', 'a', 1, 'bypass',
+                         '[\"U0123ABCD\"]',
+                         '2026-01-01 00:00:00 +0000 UTC', '2026-01-01 00:00:00 +0000 UTC')",
+                [],
+            )
+            .expect("a row written before #791");
+
+        let listed = list_trigger_rules(file.path(), "int-1").expect("list");
+        assert_eq!(listed[0].permission_mode, "bypass");
+        assert_eq!(listed[0].task_id, "");
+        assert!(listed[0].enabled);
+
+        // The row's enabled switch posts the stored rule back verbatim.
+        let err = update_trigger_rule(
+            file.path(),
+            "int-1",
+            "old",
+            br#"{"name":"Old","agent_slug":"a","enabled":false,"permission_mode":"bypass",
+                 "filter_user_ids":["U0123ABCD"]}"#,
+        )
+        .expect_err("posting the stored bypass rule back");
+        assert_eq!(err.status(), axum::http::StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(
+            err.message()
+                .starts_with(r#"validation error for "permission_mode""#),
+            "{}",
+            err.message()
+        );
+        assert_eq!(
+            stored(
+                &file,
+                "SELECT permission_mode || '/' || enabled FROM trigger_rules"
+            ),
+            "bypass/1",
+            "the stored row was not silently rewritten"
+        );
+
+        update_trigger_rule(
+            file.path(),
+            "int-1",
+            "old",
+            br#"{"name":"Old","agent_slug":"a","enabled":false,"permission_mode":"default",
+                 "filter_user_ids":["U0123ABCD"]}"#,
+        )
+        .expect("fixing the mode");
+        assert_eq!(
+            stored(&file, "SELECT permission_mode FROM trigger_rules"),
+            "default"
+        );
     }
 
     /// The ownership check runs before the body is decoded, so a malformed

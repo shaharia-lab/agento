@@ -65,7 +65,9 @@ pub trait Runner: Send + Sync + Sized {
   always` delivery. The unlinked Telegram rule (`dispatcher::execute_and_reply`)
   and the Slack inbound turn have no task, so they pass `NotFull`: a rule whose
   settings resolve to `bypass` is refused, logged, and answered with the error
-  reply, and writes no `job_history` row.
+  reply, and writes no `job_history` row. The rule write refuses `bypass` on an
+  unlinked rule with a 422 on `permission_mode` up front (#791); stored rows
+  from before are surfaced by the rule form, and this run-time refusal stays.
 - Pinned by `a_fail_open_spec_never_reaches_the_spawn_unless_the_gate_is_full`
   and `a_resumed_fail_open_run_is_refused_the_same_way` (a fake harness whose
   every spec is fail-open), `claude_refuses_only_what_it_declares_fail_open`,
