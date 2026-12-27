@@ -204,10 +204,12 @@ Beyond that, who decides depends on whether anyone is watching:
   an agent to the tools it lists. **An agent that lists no tools is allowed
   every built-in one, including shell commands and file writes**, so give the
   agent an explicit tool list if a message-started run should be held to less.
-  A rule's own run is **never** run with permission checks skipped: a rule set
-  to *Bypass* is refused, and the message is answered with the error reply. To
-  run with checks skipped, link the rule to a task whose permission mode is
-  **Full**.
+  A rule's own run is **never** run with permission checks skipped. An unlinked
+  rule cannot be saved as *Bypass*: the rule form does not offer it, and the
+  write refuses it. A rule stored that way by an earlier version is marked on
+  its row and refused when it fires, and the message is answered with the error
+  reply. To run with checks skipped, link the rule to a task whose permission
+  mode is **Full**.
 
 **Known limitation:** the permission mode you pick on an *agent* is not currently
 saved. The underlying API drops the field, and the desktop app reproduces the
@@ -330,12 +332,14 @@ turn it back on.
 
 A rule with no **permission mode** runs with prompts denied: anything the agent
 would have asked about is refused. Earlier versions ran such a rule with
-permission checks skipped. A rule set to *Bypass* is now refused and answered
-with the error reply, because only a task whose permission mode is **Full** may
-run with checks skipped; link the rule to such a task instead. An agent that
-lists no tools is still allowed every built-in one, including shell commands
-and file writes, so give the rule's agent an explicit tool list to limit what a
-message can make it do.
+permission checks skipped. A rule cannot be saved as *Bypass* without a linked
+task: the form does not offer it, and the write refuses it. A rule stored that
+way by an earlier version says so on its row and is refused when it fires,
+answered with the error reply. Only a task whose permission mode is **Full**
+may run with checks skipped; link the rule to such a task instead. An agent
+that lists no tools is still allowed every built-in one, including shell
+commands and file writes, so give the rule's agent an explicit tool list to
+limit what a message can make it do.
 
 The rule form has the same **Task** picker as a Slack rule's. A matching message
 then starts one run of that task instead of the rule's own agent: the task's
@@ -506,7 +510,10 @@ unlinks it. The rule's row then reads `→ task: <name>` instead of `→ <agent>
 A row marked `paused` names a task that is paused, and the form says a matching
 message starts nothing. A row marked `missing` names a task that was deleted:
 the rule can still be edited and switched off, and the form asks you to choose
-another task or **No task**.
+another task or **No task**. A rule set to *Bypass* must stay linked: choosing
+**No task** while it is set to *Bypass* cannot be saved until another
+permission mode is chosen, because an unlinked rule can never run with checks
+skipped.
 
 #### It only goes one way
 
@@ -558,9 +565,11 @@ Beyond the user list:
   rule left on a permissive mode in your home directory is a rule that lets a
   channel member read and change anything you can. A rule with no permission
   mode runs with prompts denied: anything the agent would have asked about is
-  refused. A rule set to *Bypass* is refused outright and answered with the
-  error reply; only a task whose permission mode is **Full** runs with
-  permission checks skipped.
+  refused. A rule cannot be saved as *Bypass* without a linked task: the form
+  does not offer it, and the write refuses it. A rule stored that way by an
+  earlier version is marked on its row and refused outright when it fires,
+  answered with the error reply. Only a task whose permission mode is **Full**
+  runs with permission checks skipped.
 - Give the rule's agent an explicit **tool list**. An agent that lists no tools
   is allowed every built-in one, including shell commands and file writes, and
   prompts denied does not take those away.

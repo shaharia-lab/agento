@@ -1746,6 +1746,15 @@ function missingSenders(r: TriggerRule, senders: TriggerSenders | undefined): bo
   return !!senders && !(r.filter_user_ids ?? []).some((id) => id.trim() !== "");
 }
 
+/**
+ * Whether a rule would run unlinked with a mode the runner always refuses
+ * (#791). An unlinked rule passes `PermissionGate::NotFull` (#694), so
+ * `bypass` can only end in the error reply; the write refuses to store it.
+ */
+function bypassUnlinked(r: { task_id: string; permission_mode: string }): boolean {
+  return r.task_id === "" && r.permission_mode === "bypass";
+}
+
 function splitList(v: string): string[] | null {
   const parts = v
     .split(",")
@@ -1930,6 +1939,21 @@ function TriggerRules({
                       <Icon name="alert" size={13} />
                     </span>
                     <span>{senders?.off}</span>
+                  </div>
+                )}
+                {/* A rule stored as Bypass with no linked task is refused on
+                    every run (#694), and the write now refuses to save it back
+                    (#791), so the row says why rather than leaving the user
+                    with a generic error reply. */}
+                {bypassUnlinked(r) && (
+                  <div className="msgline msgline--warn">
+                    <span className="msgline__icon">
+                      <Icon name="alert" size={13} />
+                    </span>
+                    <span>
+                      Set to Bypass with no linked task, so every run is refused. Edit the rule
+                      to choose another permission mode or link a task.
+                    </span>
                   </div>
                 )}
               </div>
@@ -2162,6 +2186,9 @@ function RuleForm({
   const senderIds = splitList(draft.filter_user_ids) ?? [];
   const sendersInvalid = senders ? senderIds.filter((id) => !senders.pattern.test(id)) : [];
   const sendersMissing = !!senders && draft.enabled && senderIds.length === 0;
+  // A stored unlinked bypass rule stays visible and editable, but cannot be
+  // saved until its mode changes or a task is linked (#791).
+  const unlinkedBypass = bypassUnlinked(draft);
   const ready =
     draft.name.trim() !== "" &&
     draft.agent_slug.trim() !== "" &&
@@ -2169,7 +2196,8 @@ function RuleForm({
     !targetsMissing &&
     targetsInvalid.length === 0 &&
     !sendersMissing &&
-    sendersInvalid.length === 0;
+    sendersInvalid.length === 0 &&
+    !unlinkedBypass;
 
   return (
     <div className="rulerow" style={{ flexDirection: "column", alignItems: "stretch", gap: "var(--sp-4)" }}>
@@ -2371,9 +2399,22 @@ function RuleForm({
           onChange={(permission_mode) => onChange({ ...draft, permission_mode })}
           ariaLabel="Permission mode"
           label={`Permissions: ${draft.permission_mode ? permissionLabel(draft.permission_mode) : "default"}`}
+          /* Bypass is not offered while no task is linked (#791): an unlinked
+             rule runs under PermissionGate::NotFull and is refused on every
+             run. `withCurrent` still keeps a stored bypass visible so the
+             control names the value the warning below says cannot be saved. */
           options={withCurrent(
-            [{ value: "", label: "Default permissions" }, ...PERMISSION_MODES],
+            [
+              { value: "", label: "Default permissions" },
+              ...(draft.task_id
+                ? PERMISSION_MODES
+                : PERMISSION_MODES.filter((m) => m.value !== "bypass")),
+            ],
             draft.permission_mode
+          ).map((o) =>
+            o.value === "bypass" && !draft.task_id
+              ? { ...o, label: "Bypass — needs a linked task" }
+              : o
           )}
         />
         {/* An empty profile list means an install with no profiles, and a
@@ -2410,6 +2451,14 @@ function RuleForm({
         </label>
       </div>
 
+      {!draft.task_id && (
+        <div className="formrow__help">
+          Bypass isn't available without a linked task: an unlinked rule always runs with
+          permission checks on. A linked rule runs its task, whose own Permission mode decides
+          whether checks are skipped; only Full skips them.
+        </div>
+      )}
+
       <div className="row" style={{ gap: "var(--sp-3)" }}>
         <DirField
           compact
@@ -2444,6 +2493,17 @@ function RuleForm({
             <Icon name="alert" size={13} />
           </span>
           <span>{senders.missing}</span>
+        </div>
+      )}
+      {unlinkedBypass && (
+        <div className="msgline msgline--warn">
+          <span className="msgline__icon">
+            <Icon name="alert" size={13} />
+          </span>
+          <span>
+            This rule is set to Bypass but has no linked task, so every run is refused.
+            Choose another permission mode or link a task.
+          </span>
         </div>
       )}
 

@@ -233,6 +233,19 @@ still linked to that task: on, it continues the run as the task's own flag
 does. An unlinked rule's flag is read by nothing. `agent_slug` is still
 required whether or not a task is linked. The task's half is in `docs/internal/native-schedule.md`.
 
+**An unlinked rule cannot be saved as `bypass`** (#791). Since #694 an unlinked
+rule runs under `PermissionGate::NotFull`, so `bypass` is refused on every run.
+`validate_rule_settings` answers 422 on `permission_mode` for both `POST` and
+`PUT` when `task_id` is empty and `permission_mode` is `bypass`, naming the
+reason; a linked rule may still carry `bypass`, because its own permission mode
+is unused while the task's mode gates the run. Existing stored unlinked
+`bypass` rows are not migrated or rewritten: reads return them as stored, the
+dispatcher still refuses them at run time, and a write that leaves that pair
+unchanged is refused until the mode changes or a task is linked. Pinned by
+`an_unlinked_rule_with_bypass_is_422_on_create_and_update`,
+`a_linked_rule_may_be_bypass_and_unlinking_it_unchanged_is_422` and
+`a_stored_unlinked_bypass_rule_is_preserved_and_can_be_fixed`.
+
 ## The OAuth flow (#318)
 
 `POST /api/integrations/{id}/auth/start` and `GET …/auth/status` share

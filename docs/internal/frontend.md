@@ -394,6 +394,17 @@ loaded page or a deleted one behaves as a hand-off does. `triggerLabel`
 (`TasksView.tsx`, beside `StatusBadge`) is the one spelling of
 `triggered_by`, a `Record<TriggeredBy, string>` so a new wire value fails `tsc`.
 
+**A rule's permission picker does not offer *Bypass* while `task_id` is empty**
+(#791). `bypassUnlinked` is the one predicate (`task_id === "" &&
+permission_mode === "bypass"`). `RuleForm` filters `bypass` out of
+`PERMISSION_MODES` unless the draft links a task, shows a help line under the
+execution settings explaining why, and — for an existing stored unlinked
+`bypass` rule — keeps the value visible through `withCurrent` (relabelled
+"Bypass — needs a linked task") and shows a warning, shutting Save until the
+mode changes or a task is linked. The rule row in the same state shows a
+warning beside the `permissions: Bypass` chip, because the dispatcher refuses
+it on every run (#694); the backend 422 is still the enforcement.
+
 **The Tasks inspector previews an unsaved task** (#633): in create mode it
 renders `TaskPreviewBody` from `POST /api/tasks/preview`, requested through
 `useDebounced(draft, 250)` and `useResource`'s abort signal, and only while the
