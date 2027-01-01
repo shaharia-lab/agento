@@ -46,4 +46,13 @@ ignore = [
     # condition as the entries above.
     "RUSTSEC-2026-0545",
     "RUSTSEC-2026-0548",
+    # eventsource-stream 0.2.3 (RUSTSEC-2026-0733: a panic when a stream
+    # starts with a UTF-8 byte order mark). No fixed version exists. The sole
+    # user is ferrox-providers, which parses the configured LLM provider's SSE
+    # response with it in the gateway. The release profile is `panic =
+    # "unwind"`, so a panic there ends that one streamed response and nothing
+    # else; the stream comes from the upstream the user configured, not from a
+    # client of Agento. Remove when eventsource-stream publishes a fix, or when
+    # the lockfile's ferrox-providers no longer depends on it.
+    "RUSTSEC-2026-0733",
 ]
