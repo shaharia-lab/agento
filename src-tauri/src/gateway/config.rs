@@ -376,6 +376,7 @@ impl ProviderRow {
             api_key: non_empty(&self.api_key),
             base_url: non_empty(&self.base_url),
             aws: None,
+            federation: None,
             timeouts: Some(self.timeouts.to_ferrox()),
             circuit_breaker: None,
             responses: ResponsesMode::Translate,

@@ -15,11 +15,12 @@
 //! too sends the alias upstream, where it is not a model.
 //!
 //! **`is_retryable` and `should_failover` are not the same predicate, and the
-//! difference is one status.** They live in ferrox's **binary** crate
+//! difference is one status and one variant.** They live in ferrox's **binary** crate
 //! (`ferrox/src/retry.rs`), not in `ferrox-providers`, so they cannot be
 //! imported and are copied below with their reasoning intact. A 403 from
 //! *upstream* means quota on some providers, so it fails over without
-//! retrying; the gateway's own 403 is a different variant and must not.
+//! retrying; the gateway's own 403 is a different variant and must not. An
+//! unavailable credential (`CredentialUnavailable`) fails over the same way.
 //!
 //! **The registry is built once per listener start, not per request.**
 //! `build_registry` constructs a `reqwest::Client` per provider, and doing that
@@ -338,6 +339,7 @@ pub fn is_retryable(e: &ProxyError) -> bool {
         ProxyError::ConfigError(_) => false,
         ProxyError::SerializationError(_) => false,
         ProxyError::AwsError(_) => false,
+        ProxyError::CredentialUnavailable { .. } => false,
         ProxyError::BudgetExceeded(_) => false,
     }
 }
@@ -345,7 +347,8 @@ pub fn is_retryable(e: &ProxyError) -> bool {
 /// Whether a target's failure should degrade to the next target in the chain.
 ///
 /// Verbatim from `ferrox/src/retry.rs::should_failover`, and deliberately
-/// **broader than [`is_retryable`] by exactly one case**: an upstream **403**.
+/// **broader than [`is_retryable`] by exactly two cases**: an upstream **403**,
+/// and an unavailable credential (below).
 ///
 /// Why 403: some providers report plan or quota exhaustion with 403 rather than
 /// 429 (Moonshot Kimi's `access_terminated_error` when a coding-plan billing
@@ -358,8 +361,17 @@ pub fn is_retryable(e: &ProxyError) -> bool {
 /// gateway's own auth rejection is `ProxyError::Forbidden`, which must NOT fail
 /// over — a client presenting a bad token should fail closed rather than burn
 /// the next provider's quota.
+///
+/// [`ProxyError::CredentialUnavailable`] is the same case (ferrox-providers
+/// 0.5): the adapter already tried to renew its token, so only another provider
+/// can serve the request.
 pub fn should_failover(e: &ProxyError) -> bool {
-    is_retryable(e) || matches!(e, ProxyError::ProviderError { status: 403, .. })
+    is_retryable(e)
+        || matches!(
+            e,
+            ProxyError::ProviderError { status: 403, .. }
+                | ProxyError::CredentialUnavailable { .. }
+        )
 }
 
 /// `min(initial_ms * 2^attempt, max_ms)` plus `jitter_ms`.
@@ -517,6 +529,15 @@ mod tests {
             !should_failover(&ProxyError::Forbidden("bad token".into())),
             "the gateway's own Forbidden must fail closed, not burn a fallback"
         );
+
+        // An unavailable credential: the adapter already tried to renew it, so
+        // only another provider can serve the request.
+        let no_credential = ProxyError::CredentialUnavailable {
+            provider: "p".into(),
+            message: "m".into(),
+        };
+        assert!(!is_retryable(&no_credential));
+        assert!(should_failover(&no_credential));
     }
 
     #[test]
